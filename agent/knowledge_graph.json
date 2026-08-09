@@ -1,0 +1,329 @@
+{
+  "candidate": {
+    "name": "Muhammad Amaan",
+    "title": "0-to-1 AI Systems Architect & Full-Stack AI Engineer",
+    "location": "Islamabad, Pakistan / Remote",
+    "education": {
+      "degree": "B.S. in Artificial Intelligence",
+      "institution": "COMSATS University Islamabad",
+      "graduation": "June 2026",
+      "certifications": [
+        "Google Cloud Agent Development Kit (ADK) & Vertex AI Studio",
+        "Microsoft Azure AI Fundamentals"
+      ]
+    },
+    "personas": [
+      "The '0 to 1' AI Systems Architect",
+      "Full-Stack AI & SaaS Engineer",
+      "Applied Machine Learning Strategist",
+      "Venture Builder & Product Operator"
+    ],
+    "availability": "Available for High-Impact AI Engineering, Full-Stack Architecture, and Technical Leadership Roles."
+  },
+  "nodes": [
+    {
+      "id": "policy_red_team",
+      "label": "Automated Policy Red-Teaming System",
+      "type": "PROJECT",
+      "category": "AI Safety & Red-Teaming / Legal Tech",
+      "summary": "Multi-agent adversarial AI framework stress-testing public policy documents and municipal bylaws.",
+      "description": "Engineered on Google Cloud ADK and FastMCP, running an adversarial debate loop (Attacker vs Defender vs Judge) using Gemini 2.5 Pro & Flash paired with hierarchical RAG (FAISS AutoMergingRetriever) over FastMCP SSE transport.",
+      "status": "Testing"
+    },
+    {
+      "id": "creatorsflow",
+      "label": "CreatorsFlow",
+      "type": "PROJECT",
+      "category": "Creators Economy / Social Analytics & Financial OS",
+      "summary": "Multi-Platform Social Analytics & Financial OS for independent Content Creators.",
+      "description": "Production-grade full-stack platform unifying performance analytics across 6 major networks (YouTube, Instagram, Facebook, TikTok, Patreon, Shopify) with a Financial OS, 300s proactive OAuth token sync locking, and multi-currency transaction reconciliation.",
+      "status": "PROD_LIVE"
+    },
+    {
+      "id": "specter2_finetune",
+      "label": "Fine-tuned SPECTER2 Proximity Embedder",
+      "type": "PROJECT",
+      "category": "Academic Research & Deep Learning",
+      "summary": "Two-Phase Denoised Triplet Mining & MNRL Contrastive Fine-Tuning Pipeline.",
+      "description": "Fine-tunes AllenAI's 110M SPECTER2 model using domain-isolated BM25 triplet mining, MiniLM Cross-Encoder denoising, and PyTorch Multiple Negatives Ranking Loss (MNRL). Elevates dense retrieval Accuracy@1 from 0.30 to 0.9700.",
+      "status": "VALIDATED_ACADEMIA"
+    },
+    {
+      "id": "resmind",
+      "label": "ResMind",
+      "type": "PROJECT",
+      "category": "Academic Literature & Meeting Intelligence",
+      "summary": "AI Academic Literature Discovery & Meeting Intelligence Platform.",
+      "description": "Dispatches MeetingBaas headless bots to Google Meet/Zoom for Gladia ASR transcription, extracts PDF tables with pdfplumber, projects queries into a dual vector space (Nomic 8192 context + SPECTER2 768-dim), executes 7-query LLM fan-out across S2AG, and exports directly to Overleaf LaTeX.",
+      "status": "VALIDATED_ACADEMIA"
+    },
+    {
+      "id": "deepfake_detector",
+      "label": "Deepfake & Synthetic Media Detector",
+      "type": "PROJECT",
+      "category": "Computer Vision & Cybersecurity",
+      "summary": "Dual-framework binary classification pipeline for synthetic media detection.",
+      "description": "Dual PyTorch (85% val acc) and TensorFlow Keras (830k params) classification system evaluating deepfakes against Kaggle datasets with StyleGAN2-ADA generative exploration.",
+      "status": "VALIDATED_ACADEMIA"
+    },
+    {
+      "id": "nids_ann",
+      "label": "Network Intrusion Detection System (ANN)",
+      "type": "PROJECT",
+      "category": "Cybersecurity & Neural Networks",
+      "summary": "Deep Learning Traffic Classification & Threat Detection Model.",
+      "description": "Multi-layer ANN trained on NSL-KDD packet dataset using SMOTE over-sampling for extreme categorical class balancing, achieving 99.65% test classification accuracy.",
+      "status": "ARCHIVED"
+    },
+    {
+      "id": "tech_fastapi",
+      "label": "FastAPI",
+      "type": "TECHNOLOGY",
+      "category": "Backend"
+    },
+    {
+      "id": "tech_python",
+      "label": "Python",
+      "type": "TECHNOLOGY",
+      "category": "Language / AI Core"
+    },
+    {
+      "id": "tech_pytorch",
+      "label": "PyTorch",
+      "type": "TECHNOLOGY",
+      "category": "Deep Learning"
+    },
+    {
+      "id": "tech_tensorflow",
+      "label": "TensorFlow / Keras",
+      "type": "TECHNOLOGY",
+      "category": "Deep Learning"
+    },
+    {
+      "id": "tech_react",
+      "label": "React.js / Vite / Next.js",
+      "type": "TECHNOLOGY",
+      "category": "Frontend"
+    },
+    {
+      "id": "tech_supabase",
+      "label": "Supabase / PostgreSQL / Pgvector",
+      "type": "TECHNOLOGY",
+      "category": "Database / Vector Store"
+    },
+    {
+      "id": "tech_google_adk",
+      "label": "Google Agent Development Kit (ADK)",
+      "type": "TECHNOLOGY",
+      "category": "Agentic AI Framework"
+    },
+    {
+      "id": "tech_gemini",
+      "label": "Gemini Models (3.0 / 2.5 / 1.5)",
+      "type": "TECHNOLOGY",
+      "category": "LLM / Multimodal AI"
+    },
+    {
+      "id": "tech_pubsubhubbub",
+      "label": "Google PubSubHubbub",
+      "type": "TECHNOLOGY",
+      "category": "Messaging & Ingestion"
+    },
+    {
+      "id": "tech_apscheduler",
+      "label": "APScheduler",
+      "type": "TECHNOLOGY",
+      "category": "Scheduling & Background Jobs"
+    },
+    {
+      "id": "tech_gladia",
+      "label": "Gladia STT",
+      "type": "TECHNOLOGY",
+      "category": "Speech Recognition"
+    },
+    {
+      "id": "tech_pdfplumber",
+      "label": "pdfplumber",
+      "type": "TECHNOLOGY",
+      "category": "Document Parsing"
+    },
+    {
+      "id": "tech_docker_gcp",
+      "label": "Docker & GCP Cloud Run / Functions",
+      "type": "TECHNOLOGY",
+      "category": "Cloud & Serverless"
+    },
+    {
+      "id": "tech_nomic",
+      "label": "Nomic Embeddings v1.5",
+      "type": "TECHNOLOGY",
+      "category": "Vector Embeddings"
+    },
+    {
+      "id": "tech_specter2",
+      "label": "SPECTER2 (AllenAI)",
+      "type": "TECHNOLOGY",
+      "category": "Scientific Vector Embedder"
+    },
+    {
+      "id": "technique_asyncio_lock",
+      "label": "Asyncio.Lock Mutex Store",
+      "type": "TECHNIQUE",
+      "category": "Backend Concurrency",
+      "detail": "Eliminated OAuth token refresh race conditions across parallel threads via per-user-platform mutex barriers."
+    },
+    {
+      "id": "technique_optimistic_locking",
+      "label": "Optimistic Row-Locking",
+      "type": "TECHNIQUE",
+      "category": "Database Architecture",
+      "detail": "Database status update 'publishing' preventing double-posting in distributed schedulers."
+    },
+    {
+      "id": "technique_sha256_hmac",
+      "label": "SHA256 HMAC Digests & XML Bounds",
+      "type": "TECHNIQUE",
+      "category": "Security & Ingestion",
+      "detail": "Webhook security validation and XML bomb mitigation for 256KB push payloads."
+    },
+    {
+      "id": "technique_mnrl_loss",
+      "label": "Contrastive Learning (MNRL)",
+      "type": "TECHNIQUE",
+      "category": "Model Fine-Tuning",
+      "detail": "PyTorch Multiple Negatives Ranking Loss optimizing a 16x32 contrastive batch matrix."
+    },
+    {
+      "id": "technique_bm25_cross_encoder",
+      "label": "BM25 & Cross-Encoder Denoising",
+      "type": "TECHNIQUE",
+      "category": "Hard Negative Mining",
+      "detail": "Isolated domain corpora lexical candidate extraction denoised via MS-MARCO MiniLM to eliminate false negatives."
+    },
+    {
+      "id": "technique_chunked_mean_pooling",
+      "label": "Chunked Mean Pooling",
+      "type": "TECHNIQUE",
+      "category": "Embedding Aggregation",
+      "detail": "Bypasses length truncation by splitting long contexts into sentence chunks before arithmetic mean pooling."
+    },
+    {
+      "id": "technique_rrf",
+      "label": "Reciprocal Rank Fusion (RRF, K=60)",
+      "type": "TECHNIQUE",
+      "category": "Hybrid Search",
+      "detail": "Combines dense vector similarity with sparse citation metrics for academic search reranking."
+    },
+    {
+      "id": "technique_smote",
+      "label": "SMOTE Over-sampling",
+      "type": "TECHNIQUE",
+      "category": "Data Engineering",
+      "detail": "Synthetic minority over-sampling for rare intrusion attack vectors in network header packets."
+    },
+    {
+      "id": "technique_dual_vector_space",
+      "label": "Dual-Model Vector Architecture",
+      "type": "TECHNIQUE",
+      "category": "RAG Architecture",
+      "detail": "Decoupled 8192-token Nomic RAG vector space from 768-dim SPECTER2 academic vector space."
+    },
+    {
+      "id": "metric_specter_accuracy",
+      "label": "0.9700 Retrieval Accuracy@1",
+      "type": "METRIC",
+      "value": "0.9700 Accuracy@1",
+      "detail": "Fine-tuned SPECTER2 retrieval accuracy evaluated on 10% holdout split."
+    },
+    {
+      "id": "metric_nids_accuracy",
+      "label": "99.65% Network Intrusion Accuracy",
+      "type": "METRIC",
+      "value": "99.65%",
+      "detail": "Test classification accuracy on NSL-KDD dataset using SMOTE ANN."
+    },
+    {
+      "id": "metric_deepfake_acc",
+      "label": "85.00% Deepfake Validation Accuracy",
+      "type": "METRIC",
+      "value": "85.00%",
+      "detail": "Binary classification accuracy on 6,500 PyTorch image pipeline."
+    },
+    {
+      "id": "metric_ingestion_latency",
+      "label": "< 1.2s Ingestion Latency",
+      "type": "METRIC",
+      "value": "< 1.2s",
+      "detail": "YouTube webhook payload ingestion to worker queue in CreatorsFlow."
+    },
+    {
+      "id": "role_ai_architect",
+      "label": "0-to-1 AI Systems Architect",
+      "type": "ROLE",
+      "fit_reason": "Proven ability to take complex requirements, select optimal model architectures (Gemini, SPECTER2), build concurrency-safe backend APIs, and ship production live SaaS applications."
+    },
+    {
+      "id": "role_fullstack_ai_engineer",
+      "label": "Full-Stack AI Engineer",
+      "type": "ROLE",
+      "fit_reason": "End-to-end expertise spanning React/TypeScript frontend UIs, FastAPI/Python backends, Supabase/Pgvector databases, and custom LLM/RAG pipelines."
+    },
+    {
+      "id": "role_ml_strategist",
+      "label": "Applied ML Strategist",
+      "type": "ROLE",
+      "fit_reason": "Deep knowledge of model fine-tuning, contrastive learning (MNRL), hard-negative mining, vector space optimization, and evaluation metrics (MRR@10, Accuracy@1)."
+    }
+  ],
+  "edges": [
+    { "source": "creatorsflow", "target": "tech_fastapi", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "tech_react", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "tech_supabase", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "tech_pubsubhubbub", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "tech_apscheduler", "relation": "BUILT_WITH" },
+    { "source": "creatorsflow", "target": "technique_asyncio_lock", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "creatorsflow", "target": "technique_optimistic_locking", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "creatorsflow", "target": "technique_sha256_hmac", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "creatorsflow", "target": "metric_ingestion_latency", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "specter2_finetune", "target": "tech_pytorch", "relation": "BUILT_WITH" },
+    { "source": "specter2_finetune", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "specter2_finetune", "target": "tech_specter2", "relation": "BUILT_WITH" },
+    { "source": "specter2_finetune", "target": "technique_mnrl_loss", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "specter2_finetune", "target": "technique_bm25_cross_encoder", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "specter2_finetune", "target": "technique_chunked_mean_pooling", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "specter2_finetune", "target": "metric_specter_accuracy", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "resmind", "target": "tech_fastapi", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_gemini", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_gladia", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_nomic", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_specter2", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "tech_pdfplumber", "relation": "BUILT_WITH" },
+    { "source": "resmind", "target": "technique_dual_vector_space", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "resmind", "target": "technique_rrf", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "resmind", "target": "metric_specter_accuracy", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "deepfake_detector", "target": "tech_pytorch", "relation": "BUILT_WITH" },
+    { "source": "deepfake_detector", "target": "tech_tensorflow", "relation": "BUILT_WITH" },
+    { "source": "deepfake_detector", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "deepfake_detector", "target": "metric_deepfake_acc", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "nids_ann", "target": "tech_tensorflow", "relation": "BUILT_WITH" },
+    { "source": "nids_ann", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "nids_ann", "target": "technique_smote", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "nids_ann", "target": "metric_nids_accuracy", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "policy_red_team", "target": "tech_google_adk", "relation": "BUILT_WITH" },
+    { "source": "policy_red_team", "target": "tech_gemini", "relation": "BUILT_WITH" },
+    { "source": "policy_red_team", "target": "tech_python", "relation": "BUILT_WITH" },
+    { "source": "role_ai_architect", "target": "policy_red_team", "relation": "DEMONSTRATED_IN" },
+    { "source": "role_ai_architect", "target": "creatorsflow", "relation": "DEMONSTRATED_IN" },
+    { "source": "role_ai_architect", "target": "resmind", "relation": "DEMONSTRATED_IN" },
+    { "source": "role_fullstack_ai_engineer", "target": "creatorsflow", "relation": "DEMONSTRATED_IN" },
+    { "source": "role_ml_strategist", "target": "specter2_finetune", "relation": "DEMONSTRATED_IN" },
+    { "source": "role_ml_strategist", "target": "deepfake_detector", "relation": "DEMONSTRATED_IN" }
+  ]
+}

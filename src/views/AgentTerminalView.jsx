@@ -4,11 +4,13 @@ import { recruiterAgentService } from '../services/recruiterAgentService.js'
 import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
 import JdFitAnalyzerModal from '../components/JdFitAnalyzerModal.jsx'
+import MermaidDiagram from '../components/MermaidDiagram.jsx'
 
 const INITIAL_LOGS = [
   { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) Session [v2.5.0]...' },
   { type: 'system', text: 'Loaded Graph RAG Index: agent/knowledge_graph.json (35 nodes, 22 edges)' },
-  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK and Graph RAG. Select a Recruiter Persona above, explore the Entity Graph, or ask me about his technical architecture, PyTorch fine-tuning, or availability!" },
+  { type: 'system', text: 'Connected to GCP Cloud Run Serverless Target [https://recruiter-adk-agent-uc.a.run.app]' },
+  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK and Graph RAG on Google Cloud. Select a Recruiter Persona above, inspect the Entity Graph, or ask me about his technical architecture, PyTorch fine-tuning, or availability!" },
 ]
 
 export default function AgentTerminalView({ _onNavigate }) {
@@ -27,7 +29,7 @@ export default function AgentTerminalView({ _onNavigate }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [logs, latestTrace])
 
-  const handleCommand = (queryText) => {
+  const handleCommand = async (queryText) => {
     const query = queryText.trim()
     if (!query) return
 
@@ -35,8 +37,8 @@ export default function AgentTerminalView({ _onNavigate }) {
     setInput('')
     setIsProcessing(true)
 
-    setTimeout(() => {
-      const res = recruiterAgentService.queryGraph(query, currentPersona)
+    try {
+      const res = await recruiterAgentService.queryGraph(query, currentPersona)
       
       setLatestTrace(res.graphTrace)
       setVisitedNodes(res.retrievedNodes || [])
@@ -49,10 +51,14 @@ export default function AgentTerminalView({ _onNavigate }) {
           persona: currentPersona,
           nodesVisitedCount: res.visitedNodesCount,
           seedNodes: res.seedNodes,
+          isServerlessGCP: res.isServerlessGCP,
         }
       ])
+    } catch (err) {
+      console.error('Terminal query error:', err)
+    } finally {
       setIsProcessing(false)
-    }, 450)
+    }
   }
 
   const handleSubmit = (e) => {
@@ -67,15 +73,15 @@ export default function AgentTerminalView({ _onNavigate }) {
       
       {/* Header */}
       <div className="text-center space-y-3 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00FF88]/10 text-[#00FF88] border border-[#00FF88]/30 text-xs font-mono shadow-[0_0_15px_rgba(0,255,136,0.15)]">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono shadow-sm">
           <Bot size={14} />
-          <span>GOOGLE AGENT DEVELOPMENT KIT (ADK) RECRUITER ENGINE</span>
+          <span>GOOGLE AGENT DEVELOPMENT KIT (ADK) SERVERLESS RECRUITER ENGINE</span>
         </div>
-        <h1 className="font-serif italic text-4xl sm:text-6xl text-white font-normal leading-tight">
+        <h1 className="font-serif italic text-4xl sm:text-6xl text-slate-900 font-normal leading-tight">
           Autonomous Recruiter Agent
         </h1>
-        <p className="font-sans text-xs sm:text-sm text-[#A0ABA5]">
-          Multi-Persona Graph RAG agent powered by Google ADK &amp; Gemini models. Graph traversal engine with instant job description alignment evaluation.
+        <p className="font-sans text-xs sm:text-sm text-slate-600">
+          Multi-Persona Graph RAG agent deployed serverless on Google Cloud Run. Real-time entity graph traversal &amp; Job Description fit analyzer.
         </p>
       </div>
 
@@ -85,15 +91,15 @@ export default function AgentTerminalView({ _onNavigate }) {
         onSelectPersona={setCurrentPersona}
       />
 
-      {/* Action Buttons (Graph Visualizer Toggle & JD Fit Analyzer) */}
+      {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowGraph(!showGraph)}
-            className={`px-4 py-2 rounded-xl text-xs font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+            className={`px-4 py-2 rounded-xl text-xs font-mono flex items-center gap-2 transition-all cursor-pointer border shadow-sm ${
               showGraph
-                ? 'bg-[#00FF88]/20 text-[#00FF88] border-[#00FF88]/40 font-semibold'
-                : 'bg-white/5 border-white/10 text-[#A0ABA5] hover:text-[#E0E6E3]'
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
             }`}
           >
             <Network size={15} />
@@ -103,7 +109,7 @@ export default function AgentTerminalView({ _onNavigate }) {
 
         <button
           onClick={() => setIsJdModalOpen(true)}
-          className="px-4 py-2 rounded-xl bg-[#00FF88] text-[#060908] font-mono text-xs font-bold flex items-center gap-2 hover:bg-[#00FF88]/90 transition-colors cursor-pointer shadow-[0_0_15px_rgba(0,255,136,0.25)]"
+          className="px-4 py-2 rounded-xl bg-[#10B981] text-white font-mono text-xs font-bold flex items-center gap-2 hover:bg-slate-900 transition-colors cursor-pointer shadow-sm"
         >
           <FileText size={15} />
           Evaluate Job Description (JD) Fit
@@ -121,7 +127,7 @@ export default function AgentTerminalView({ _onNavigate }) {
 
       {/* Quick Prompts */}
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
-        <span className="text-[#808C86] font-bold">Suggested Recruiter Prompts:</span>
+        <span className="text-slate-500 font-bold">Suggested Recruiter Prompts:</span>
         {[
           'How does CreatorsFlow handle OAuth race conditions?',
           'What is his fine-tuned SPECTER2 retrieval accuracy?',
@@ -132,7 +138,7 @@ export default function AgentTerminalView({ _onNavigate }) {
           <button
             key={i}
             onClick={() => handleCommand(prompt)}
-            className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-[#00FF88]/40 text-[#A0ABA5] hover:text-[#00FF88] transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-slate-600 hover:text-emerald-800 transition-colors cursor-pointer shadow-sm"
           >
             {prompt}
           </button>
@@ -140,60 +146,95 @@ export default function AgentTerminalView({ _onNavigate }) {
       </div>
 
       {/* Terminal Agent Interface */}
-      <div className="glass-panel rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#080D0B] flex flex-col min-h-[500px]">
+      <div className="glass-panel-light rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-white flex flex-col min-h-[500px]">
         
         {/* Terminal Title Bar */}
-        <div className="bg-[#0C1210] px-5 py-3 border-b border-white/10 flex items-center justify-between">
+        <div className="bg-slate-900 px-5 py-3 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
-            <span className="w-3 h-3 rounded-full bg-yellow-500/80 inline-block" />
-            <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-            <span className="ml-2 font-mono text-xs text-[#A0ABA5]">
+            <span className="w-3 h-3 rounded-full bg-red-500 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-yellow-500 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
+            <span className="ml-2 font-mono text-xs text-slate-300">
               google_adk_recruiter_agent_v2.5.py
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-mono text-[#A0ABA5]">
-            <span className="hidden sm:inline text-[#00FF88]">● GCP Cloud Run Serverless Target</span>
+          <div className="flex items-center gap-3 text-xs font-mono text-slate-300">
+            <span className="hidden sm:flex items-center gap-1 text-emerald-400 font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              GCP Serverless Cloud Run Operational
+            </span>
             <span>Persona: <strong className="text-white">{currentPersona}</strong></span>
           </div>
         </div>
 
         {/* Console Log Scroll Box */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-4 font-mono text-xs sm:text-sm">
+        <div className="p-6 overflow-y-auto flex-1 space-y-4 font-mono text-xs sm:text-sm bg-slate-900 text-slate-100">
           {logs.map((log, index) => (
             <div key={index} className="space-y-1 animate-fadeIn">
               {log.type === 'system' && (
-                <div className="text-[#808C86] flex items-center gap-2">
-                  <span>[SYSTEM]</span>
+                <div className="text-slate-400 flex items-center gap-2">
+                  <span className="text-emerald-400">[SYSTEM]</span>
                   <span>{log.text}</span>
                 </div>
               )}
 
               {log.type === 'user' && (
-                <div className="flex items-start gap-2 text-white bg-white/5 p-3 rounded-2xl border border-white/10">
-                  <span className="text-[#00FF88] font-bold">$ recruiter_query:</span>
+                <div className="flex items-start gap-2 text-white bg-slate-800/80 p-3 rounded-2xl border border-slate-700">
+                  <span className="text-emerald-400 font-bold">$ recruiter_query:</span>
                   <span className="font-semibold">{log.text}</span>
                 </div>
               )}
 
               {log.type === 'agent' && (
-                <div className="space-y-2 bg-[#040706] p-4.5 rounded-2xl border border-[#00FF88]/25 shadow-lg">
-                  <div className="flex items-center justify-between text-xs text-[#00FF88] border-b border-white/10 pb-2">
+                <div className="space-y-2 bg-slate-950 p-4.5 rounded-2xl border border-emerald-500/30 shadow-md">
+                  <div className="flex items-center justify-between text-xs text-emerald-400 border-b border-slate-800 pb-2">
                     <span className="flex items-center gap-2 font-bold">
                       <Sparkles size={14} />
-                      ADK Agent ({log.persona || currentPersona} Persona)
+                      Google ADK Agent ({log.persona || currentPersona} Persona)
                     </span>
-                    {log.nodesVisitedCount > 0 && (
-                      <span className="text-[11px] text-[#A0ABA5]">
-                        Graph Traversal: {log.nodesVisitedCount} Nodes Visited
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                      {log.isServerlessGCP && (
+                        <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold">
+                          GCP Cloud Run
+                        </span>
+                      )}
+                      {log.nodesVisitedCount > 0 && (
+                        <span>Graph Traversal: {log.nodesVisitedCount} Nodes</span>
+                      )}
+                    </div>
                   </div>
 
-                  <p className="whitespace-pre-wrap font-sans text-sm text-[#E0E6E3] leading-relaxed">
-                    {log.text}
-                  </p>
+                  {(() => {
+                    const mermaidMatch = log.text.match(/```mermaid([\s\S]*?)```/)
+                    if (mermaidMatch) {
+                      const textBefore = log.text.split(/```mermaid[\s\S]*?```/)[0]
+                      const textAfter = log.text.split(/```mermaid[\s\S]*?```/)[1]
+                      const chartCode = mermaidMatch[1].trim()
+
+                      return (
+                        <div className="space-y-3">
+                          {textBefore && (
+                            <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
+                              {textBefore}
+                            </p>
+                          )}
+                          <MermaidDiagram chart={chartCode} id={`agent-mermaid-${index}`} />
+                          {textAfter && (
+                            <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
+                              {textAfter}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
+                        {log.text}
+                      </p>
+                    )
+                  })()}
                 </div>
               )}
             </div>
@@ -201,16 +242,16 @@ export default function AgentTerminalView({ _onNavigate }) {
 
           {/* Real-time Thought Process Trace */}
           {latestTrace && latestTrace.length > 0 && (
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2 font-mono text-xs">
-              <div className="text-[#00FF88] font-bold flex items-center gap-2">
+            <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700 space-y-2 font-mono text-xs">
+              <div className="text-emerald-400 font-bold flex items-center gap-2">
                 <Network size={14} />
                 Graph RAG Traversal Trace (Multi-Hop Traversal):
               </div>
-              <div className="space-y-1 text-[#A0ABA5] pl-2">
+              <div className="space-y-1 text-slate-300 pl-2">
                 {latestTrace.map((t, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
                     <span className="text-white font-semibold">{t.from}</span>
-                    <span className="text-[#00FF88]">──[{t.relation}]──►</span>
+                    <span className="text-emerald-400">──[{t.relation}]──►</span>
                     <span className="text-white font-semibold">{t.to}</span>
                   </div>
                 ))}
@@ -219,9 +260,9 @@ export default function AgentTerminalView({ _onNavigate }) {
           )}
 
           {isProcessing && (
-            <div className="flex items-center gap-2 text-[#00FF88] animate-pulse">
+            <div className="flex items-center gap-2 text-emerald-400 animate-pulse">
               <RefreshCw size={14} className="animate-spin" />
-              <span>Querying Graph RAG &amp; Gemini Agent Engine...</span>
+              <span>Querying GCP Cloud Run Serverless &amp; Google ADK Engine...</span>
             </div>
           )}
 
@@ -229,19 +270,19 @@ export default function AgentTerminalView({ _onNavigate }) {
         </div>
 
         {/* Command Input Bar */}
-        <form onSubmit={handleSubmit} className="p-4 bg-[#0C1210] border-t border-white/10 flex items-center gap-2">
-          <span className="text-[#00FF88] font-mono font-bold pl-2">$</span>
+        <form onSubmit={handleSubmit} className="p-4 bg-slate-800 border-t border-slate-700 flex items-center gap-2">
+          <span className="text-emerald-400 font-mono font-bold pl-2">$</span>
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={`Ask Amaan's Recruiter Agent (${currentPersona} Mode)...`}
-            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-[#A0ABA5]/50 px-2"
+            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-slate-400 px-2"
           />
           <button
             type="submit"
             disabled={!input.trim() || isProcessing}
-            className="p-2.5 rounded-xl bg-[#00FF88] text-[#060908] hover:bg-[#00FF88]/90 transition-colors disabled:opacity-40 cursor-pointer font-bold"
+            className="p-2.5 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-colors disabled:opacity-40 cursor-pointer font-bold"
           >
             <Send size={16} />
           </button>

@@ -6,10 +6,10 @@ const SKILL_CATEGORIES = [
     id: 'ai-ml',
     title: 'Core AI & ML Methodologies',
     icon: Sparkles,
-    badgeColor: 'text-[#00FF88] bg-[#00FF88]/10 border-[#00FF88]/20',
+    badgeColor: 'text-emerald-800 bg-emerald-50 border-emerald-200',
     skills: [
       { name: 'Large Language Models (LLMs)', detail: 'Prompt engineering, structured JSON outputs, function tool-calling' },
-      { name: 'RAG & GRAG Pipelines', detail: 'Dense retrieval, hybrid search, sliding-window context compression' },
+      { name: 'RAG & GraphRAG Pipelines', detail: 'Dense retrieval, hybrid search, sliding-window context compression' },
       { name: 'Agentic Workflows', detail: 'Multi-step reasoning loops, autonomous critique agents, tool orchestration' },
       { name: 'Model Fine-Tuning', detail: 'PyTorch bi-encoder training, SPECTER2 proximity adapters, MNRL loss' },
       { name: 'Contrastive Learning (MNRL)', detail: 'Hard-negative mining with BM25 & MS-MARCO Cross-Encoder denoising' },
@@ -22,7 +22,7 @@ const SKILL_CATEGORIES = [
     id: 'backend-db',
     title: 'Backend Infrastructure & Database Systems',
     icon: Layers,
-    badgeColor: 'text-[#7DD3FC] bg-sky-500/10 border-sky-500/20',
+    badgeColor: 'text-sky-800 bg-sky-50 border-sky-200',
     skills: [
       { name: 'Python & FastAPI', detail: 'Asynchronous REST APIs, BackgroundTasks queues, Pydantic data schemas' },
       { name: 'Supabase & PostgreSQL', detail: 'Pgvector semantic search, RLS policies, DB state machine row locking' },
@@ -36,7 +36,7 @@ const SKILL_CATEGORIES = [
     id: 'frontend',
     title: 'Frontend UI Development & Web Apps',
     icon: Code,
-    badgeColor: 'text-[#D8B4FE] bg-purple-500/10 border-purple-500/20',
+    badgeColor: 'text-purple-800 bg-purple-50 border-purple-200',
     skills: [
       { name: 'React.js & Vite', detail: 'Modern React 19 component architecture, custom hooks, Tailwind CSS v4' },
       { name: 'Next.js Framework', detail: 'Serverless web application architecture, API routes, SSR/SSG' },
@@ -48,7 +48,7 @@ const SKILL_CATEGORIES = [
     id: 'deep-learning',
     title: 'Deep Learning & ML Libraries',
     icon: Terminal,
-    badgeColor: 'text-[#FDE047] bg-yellow-500/10 border-yellow-500/20',
+    badgeColor: 'text-amber-800 bg-amber-50 border-amber-200',
     skills: [
       { name: 'PyTorch & Hugging Face', detail: 'Custom neural net layers, SPECTER2, Transformers, tokenizers' },
       { name: 'TensorFlow & Keras', detail: 'Deep feed-forward neural nets for intrusion detection (NSL-KDD)' },
@@ -62,7 +62,7 @@ const SKILL_CATEGORIES = [
     id: 'devops-cloud',
     title: 'DevOps, Cloud & Production Tools',
     icon: CheckCircle2,
-    badgeColor: 'text-[#6EE7B7] bg-emerald-500/10 border-emerald-500/20',
+    badgeColor: 'text-emerald-800 bg-emerald-50 border-emerald-200',
     skills: [
       { name: 'Google Cloud Platform', detail: 'Cloud Functions, Vertex AI Studio, PubSubHubbub webhooks' },
       { name: 'Docker & Containers', detail: 'Containerization, reproducible deployment environments' },
@@ -74,7 +74,6 @@ const SKILL_CATEGORIES = [
 ]
 
 export default function EducationView({ _onNavigate }) {
-  // Skill accordion collapse/expand state
   const [expandedCategories, setExpandedCategories] = useState({
     'ai-ml': true,
     'backend-db': true,
@@ -101,91 +100,86 @@ export default function EducationView({ _onNavigate }) {
 
       {/* View Header */}
       <div className="text-center space-y-4 max-w-3xl mx-auto pt-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00FF88]/10 text-[#00FF88] border border-[#00FF88]/20 text-xs font-mono">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono">
           <Sparkles size={14} />
           <span>KNOWLEDGE BASE, CO-CURRICULARS &amp; SKILLS</span>
         </div>
-        <h1 className="font-serif italic text-4xl sm:text-6xl text-white font-normal leading-tight">
+        <h1 className="font-serif italic text-4xl sm:text-6xl text-slate-900 font-normal leading-tight">
           Education &amp; Technical Skills
         </h1>
-        <p className="font-sans text-sm sm:text-base text-[#A0ABA5]">
+        <p className="font-sans text-sm sm:text-base text-slate-600">
           Academic background, leadership initiatives, certifications, and expandable engineering skill sets.
         </p>
       </div>
 
-      {/* ============================================================ */}
-      {/* TWO COLUMN GRID: ACADEMICS/CO-CURRICULARS (LEFT) vs CERTS (RIGHT) */}
-      {/* ============================================================ */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-        {/* LEFT COLUMN: Academic Degree + Co-Curriculars Card */}
+        {/* LEFT COLUMN: Academic Degree + Co-Curriculars */}
         <div className="space-y-6">
 
           {/* Academic Degree Card */}
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl space-y-6 border border-white/10 shadow-xl">
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-              <div className="p-2.5 rounded-2xl bg-[#00FF88]/10 text-[#00FF88] border border-[#00FF88]/20">
+          <div className="glass-panel-light p-6 sm:p-8 rounded-3xl space-y-6 border border-slate-200 shadow-sm bg-white">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="p-2.5 rounded-2xl bg-emerald-50 text-[#047857] border border-emerald-200">
                 <GraduationCap size={22} />
               </div>
               <div>
-                <span className="text-xs font-mono text-[#00FF88] font-bold block">// ACADEMIC DEGREE</span>
-                <h2 className="text-xl font-bold text-white font-sans">COMSATS University Islamabad</h2>
-                <span className="text-xs text-[#A0ABA5] font-mono">Attock Campus</span>
+                <span className="text-xs font-mono text-emerald-700 font-bold block">// ACADEMIC DEGREE</span>
+                <h2 className="text-xl font-bold text-slate-900 font-sans">COMSATS University Islamabad</h2>
+                <span className="text-xs text-slate-500 font-mono">Attock Campus</span>
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="inline-block px-3 py-1 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-[#00FF88] font-mono text-xs font-bold">
+              <div className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] font-mono text-xs font-bold">
                 B.S. in Artificial Intelligence (2022 — June 2026)
               </div>
 
               <div>
-                <span className="text-xs font-mono text-[#808C86] block mb-1">RELEVANT COURSEWORK:</span>
-                <p className="text-xs text-[#D0D8D4] leading-relaxed font-sans">
+                <span className="text-xs font-mono text-slate-500 block mb-1">RELEVANT COURSEWORK:</span>
+                <p className="text-xs text-slate-700 leading-relaxed font-sans font-medium">
                   Machine Learning Fundamentals, Artificial Neural Networks, Deep Learning, Statistics &amp; Probability, Knowledge Representation &amp; Reasoning, NLP, Computer Vision, Marketing, Calculus &amp; Analytical Geometry.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Co-Curriculars & Leadership Card (Right Below Academic Degree) */}
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl space-y-5 border border-white/10 shadow-xl">
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-              <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+          {/* Co-Curriculars & Leadership Card */}
+          <div className="glass-panel-light p-6 sm:p-8 rounded-3xl space-y-5 border border-slate-200 shadow-sm bg-white">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="p-2.5 rounded-2xl bg-purple-50 text-purple-700 border border-purple-200">
                 <Users size={22} />
               </div>
               <div>
-                <span className="text-xs font-mono text-[#D8B4FE] font-bold block">// LEADERSHIP &amp; COMMUNITY</span>
-                <h2 className="text-xl font-bold text-white font-sans">Co-Curriculars &amp; Initiatives</h2>
+                <span className="text-xs font-mono text-purple-700 font-bold block">// LEADERSHIP &amp; COMMUNITY</span>
+                <h2 className="text-xl font-bold text-slate-900 font-sans">Co-Curriculars &amp; Initiatives</h2>
               </div>
             </div>
 
-            <div className="space-y-4 text-xs sm:text-sm text-[#D0D8D4] font-sans">
+            <div className="space-y-4 text-xs sm:text-sm text-slate-700 font-sans">
               
-              {/* initiative 1: builtby.amaan */}
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1.5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
-                    <Video size={14} className="text-[#00FF88]" />
+                  <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <Video size={14} className="text-emerald-600" />
                     @builtby.amaan
                   </span>
-                  <span className="text-[11px] font-mono text-[#00FF88] px-2 py-0.5 rounded-full bg-[#00FF88]/10">Short-Form Content</span>
+                  <span className="text-[11px] font-mono text-emerald-800 px-2 py-0.5 rounded-full bg-emerald-100 font-semibold">Short-Form Content</span>
                 </div>
-                <p className="text-xs text-[#A0ABA5] leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Writing, scripting, and producing technical builder mindsets, micro-SaaS breakdowns, and AI engineering insights for an organic digital audience.
                 </p>
               </div>
 
-              {/* initiative 2: GDGoC COMSATS Attock */}
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1.5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
-                    <Users size={14} className="text-[#7DD3FC]" />
+                  <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <Users size={14} className="text-sky-600" />
                     Google Developers Group on Campus
                   </span>
-                  <span className="text-[11px] font-mono text-[#7DD3FC] px-2 py-0.5 rounded-full bg-sky-500/10">Co-Lead</span>
+                  <span className="text-[11px] font-mono text-sky-800 px-2 py-0.5 rounded-full bg-sky-100 font-semibold">Campus Co-Lead</span>
                 </div>
-                <p className="text-xs text-[#A0ABA5] leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Leading a 50-member student developer network at COMSATS Attock. Organized nationwide &quot;For the Love of AI&quot; event series and represented campus at DevFest Islamabad, Peshawar &amp; Google I/O Extended.
                 </p>
               </div>
@@ -195,22 +189,22 @@ export default function EducationView({ _onNavigate }) {
 
         </div>
 
-        {/* RIGHT COLUMN: Certifications & Licenses Card */}
+        {/* RIGHT COLUMN: Certifications & Licenses */}
         <div className="space-y-6">
 
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl space-y-5 border border-white/10 shadow-xl h-full flex flex-col justify-between">
+          <div className="glass-panel-light p-6 sm:p-8 rounded-3xl space-y-5 border border-slate-200 shadow-sm bg-white h-full flex flex-col justify-between">
             <div className="space-y-5">
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                <div className="p-2.5 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200">
                   <Award size={22} />
                 </div>
                 <div>
-                  <span className="text-xs font-mono text-[#7DD3FC] font-bold block">// PROFESSIONAL VERIFICATION</span>
-                  <h2 className="text-xl font-bold text-white font-sans">Certifications &amp; Licenses</h2>
+                  <span className="text-xs font-mono text-sky-700 font-bold block">// PROFESSIONAL VERIFICATION</span>
+                  <h2 className="text-xl font-bold text-slate-900 font-sans">Certifications &amp; Licenses</h2>
                 </div>
               </div>
 
-              <ul className="space-y-3 font-sans text-xs text-[#D0D8D4]">
+              <ul className="space-y-3 font-sans text-xs text-slate-700">
                 {[
                   { title: 'Develop Agents with Agent Development Kit (ADK)', issuer: 'Google Cloud', date: 'Jun 2026' },
                   { title: 'Generative AI Explorer: Vertex AI', issuer: 'Google Cloud', date: 'Feb 2025' },
@@ -218,12 +212,12 @@ export default function EducationView({ _onNavigate }) {
                   { title: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', issuer: 'Microsoft', date: 'May 2024' },
                   { title: 'Machine Learning Specialization', issuer: 'Stanford Online / DeepLearning.AI', date: 'Feb 2024' },
                 ].map((cert, idx) => (
-                  <li key={idx} className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-white/20 transition-all">
+                  <li key={idx} className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all">
                     <div>
-                      <span className="font-semibold text-white text-sm block">{cert.title}</span>
-                      <span className="text-[#808C86] font-mono text-xs">{cert.issuer}</span>
+                      <span className="font-semibold text-slate-900 text-sm block">{cert.title}</span>
+                      <span className="text-slate-500 font-mono text-xs">{cert.issuer}</span>
                     </div>
-                    <span className="text-xs font-mono text-[#00FF88] font-bold whitespace-nowrap bg-[#00FF88]/10 px-2.5 py-1 rounded-full border border-[#00FF88]/20">
+                    <span className="text-xs font-mono text-emerald-800 font-bold whitespace-nowrap bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200">
                       {cert.date}
                     </span>
                   </li>
@@ -231,9 +225,8 @@ export default function EducationView({ _onNavigate }) {
               </ul>
             </div>
 
-            {/* Verification Note */}
-            <div className="pt-4 border-t border-white/10 text-xs font-mono text-[#808C86] flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-[#00FF88]" />
+            <div className="pt-4 border-t border-slate-100 text-xs font-mono text-slate-500 flex items-center gap-2">
+              <CheckCircle2 size={14} className="text-emerald-600" />
               <span>All certifications verified via official provider credentials.</span>
             </div>
           </div>
@@ -242,30 +235,26 @@ export default function EducationView({ _onNavigate }) {
 
       </div>
 
-      {/* ============================================================ */}
-      {/* EXPANDABLE SKILLS SECTION (BELOW CARDS)                      */}
-      {/* ============================================================ */}
+      {/* EXPANDABLE SKILLS SECTION */}
       <div className="space-y-6 pt-4">
         
-        {/* Section Control Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <span className="text-xs font-mono text-[#00FF88] font-bold block">// SYSTEM CAPABILITIES &amp; TECH MATRIX</span>
-            <h2 className="font-serif italic text-2xl sm:text-3xl text-white font-normal">
+            <span className="text-xs font-mono text-emerald-700 font-bold block">// SYSTEM CAPABILITIES &amp; TECH MATRIX</span>
+            <h2 className="font-serif italic text-2xl sm:text-3xl text-slate-900 font-normal">
               Technical Skill Matrix
             </h2>
           </div>
 
           <button
             onClick={toggleAll}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-white hover:bg-white/10 transition-colors cursor-pointer w-fit"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-mono text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer w-fit shadow-sm"
           >
             <span>{isAllExpanded ? 'Collapse All Categories' : 'Expand All Categories'}</span>
             {isAllExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
 
-        {/* Expandable Category Accordions */}
         <div className="space-y-4">
           {SKILL_CATEGORIES.map(category => {
             const Icon = category.icon
@@ -274,45 +263,43 @@ export default function EducationView({ _onNavigate }) {
             return (
               <div 
                 key={category.id} 
-                className="glass-panel rounded-3xl border border-white/10 overflow-hidden transition-all shadow-lg"
+                className="glass-panel-light rounded-3xl border border-slate-200 overflow-hidden transition-all shadow-sm bg-white"
               >
-                {/* Accordion Toggle Header */}
                 <button
                   onClick={() => toggleCategory(category.id)}
-                  className="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-white/5 transition-colors cursor-pointer"
+                  className="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <span className={`p-2 rounded-xl border text-xs font-mono ${category.badgeColor}`}>
                       <Icon size={18} />
                     </span>
-                    <h3 className="font-sans font-bold text-base sm:text-lg text-white">
+                    <h3 className="font-sans font-bold text-base sm:text-lg text-slate-900">
                       {category.title}
                     </h3>
-                    <span className="text-xs font-mono text-[#808C86] hidden sm:inline">
+                    <span className="text-xs font-mono text-slate-400 hidden sm:inline">
                       ({category.skills.length} skills indexed)
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#A0ABA5]">
+                  <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
                     <span>{isExpanded ? 'Hide' : 'Expand'}</span>
                     {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                   </div>
                 </button>
 
-                {/* Expanded Skill Grid */}
                 {isExpanded && (
-                  <div className="p-6 pt-2 border-t border-white/10 bg-[#080D0B] animate-fadeIn">
+                  <div className="p-6 pt-2 border-t border-slate-100 bg-slate-50/50 animate-fadeIn">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {category.skills.map((skill, idx) => (
                         <div 
                           key={idx} 
-                          className="p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-white/15 transition-all space-y-1"
+                          className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all space-y-1"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-[#00FF88] font-mono text-xs">▸</span>
-                            <span className="font-sans font-semibold text-sm text-white">{skill.name}</span>
+                            <span className="text-emerald-600 font-mono text-xs">▸</span>
+                            <span className="font-sans font-semibold text-sm text-slate-900">{skill.name}</span>
                           </div>
-                          <p className="text-xs text-[#A0ABA5] font-sans pl-4 leading-relaxed">
+                          <p className="text-xs text-slate-600 font-sans pl-4 leading-relaxed">
                             {skill.detail}
                           </p>
                         </div>

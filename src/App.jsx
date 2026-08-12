@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Sparkles, Terminal, FolderGit2, Briefcase, GraduationCap, Home } from 'lucide-react'
+import { LinkedinIcon, MailIcon, GithubIcon, InstagramIcon } from './components/SocialIcons.jsx'
 import HomeView from './views/HomeView.jsx'
 import ArchitecturesView from './views/ArchitecturesView.jsx'
 import ExperienceView from './views/ExperienceView.jsx'
@@ -34,54 +35,84 @@ function App() {
 
   const navItems = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'projects', label: 'Projects', icon: FolderGit2 },
+    { id: 'projects', label: 'Projects & Architectures', icon: FolderGit2 },
     { id: 'experience', label: 'Experience', icon: Briefcase },
     { id: 'education', label: 'Edu & Skills', icon: GraduationCap },
-    { id: 'terminal', label: 'Terminal', icon: Terminal },
+    { id: 'terminal', label: 'Recruiter Agent', icon: Terminal },
+  ]
+
+  const socialLinks = [
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/amaan-ai/', icon: LinkedinIcon, color: 'hover:text-[#0A66C2]' },
+    { name: 'Email', url: 'mailto:amaanawan25@gmail.com', icon: MailIcon, color: 'hover:text-[#EA4335]' },
+    { name: 'GitHub', url: 'https://github.com/AmaanAwan', icon: GithubIcon, color: 'hover:text-[#181717]' },
+    { name: 'Instagram', url: 'https://www.instagram.com/builtby.amaan', icon: InstagramIcon, color: 'hover:text-[#E4405F]' },
   ]
 
   return (
-    <div className="min-h-screen bg-[#060908] text-[#E0E6E3] relative overflow-hidden font-sans selection:bg-[#00FF88] selection:text-[#060908]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] relative overflow-hidden font-sans selection:bg-[#10B981] selection:text-white">
 
-      {/* Atmospheric Glowing Radial Waves Background */}
-      <div className="fixed inset-0 pointer-events-none z-0 concentric-rings radial-wave-bg" />
+      {/* Atmospheric Radial Background Waves */}
+      <div className="fixed inset-0 pointer-events-none z-0 concentric-rings-light radial-wave-bg-light" />
 
       {/* Floating Sparkle / Star Accents */}
-      <div className="fixed top-24 left-[12%] text-[#00FF88]/40 glowing-star pointer-events-none z-0">
+      <div className="fixed top-24 left-[10%] text-[#10B981]/40 glowing-star-light pointer-events-none z-0 text-sm">
         ✦
       </div>
-      <div className="fixed top-40 right-[15%] text-[#00FF88]/30 glowing-star-delayed pointer-events-none z-0">
+      <div className="fixed top-40 right-[12%] text-[#6366F1]/35 glowing-star-delayed-light pointer-events-none z-0 text-sm">
         ✨
       </div>
-      <div className="fixed bottom-32 left-[8%] text-[#14B8A6]/25 glowing-star pointer-events-none z-0">
+      <div className="fixed bottom-32 left-[6%] text-[#0284C7]/30 glowing-star-light pointer-events-none z-0 text-sm">
         ✦
       </div>
-      <div className="fixed bottom-20 right-[10%] text-[#00FF88]/35 glowing-star-delayed pointer-events-none z-0">
+      <div className="fixed bottom-20 right-[8%] text-[#10B981]/40 glowing-star-delayed-light pointer-events-none z-0 text-sm">
         ✦
       </div>
 
       {/* Sticky Top Floating Glass Nav Pill */}
-      <header className="sticky top-6 z-50 flex justify-center px-4 w-full">
-        <nav className="glass-pill-nav px-3 py-2 rounded-full flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide shadow-2xl">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const isActive = currentView === item.id || (item.id === 'projects' && currentView === 'architectures')
-            return (
-              <button
-                key={item.id}
-                id={`nav-${item.id}`}
-                onClick={() => navigate(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#00FF88]/15 text-[#00FF88] border border-[#00FF88]/30 shadow-[0_0_15px_rgba(0,255,136,0.2)] font-semibold'
-                    : 'text-[#A0ABA5] hover:text-[#E0E6E3] hover:bg-white/5'
-                }`}
-              >
-                <Icon size={14} className={isActive ? 'text-[#00FF88]' : 'opacity-70'} />
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
+      <header className="sticky top-5 z-50 flex justify-center px-4 w-full">
+        <nav className="glass-pill-nav-light px-3 py-2 rounded-full flex items-center justify-between gap-1 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide shadow-md max-w-4xl w-full">
+          
+          <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+            {navItems.map((item) => {
+              const Icon = item.icon
+              const isActive = currentView === item.id || (item.id === 'projects' && currentView === 'architectures')
+              return (
+                <button
+                  key={item.id}
+                  id={`nav-${item.id}`}
+                  onClick={() => navigate(item.id)}
+                  className={`flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#10B981] text-white shadow-sm font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                  }`}
+                >
+                  <Icon size={14} className={isActive ? 'text-white' : 'opacity-70'} />
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Nav Quick Social Links */}
+          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+            {socialLinks.map((link) => {
+              const Icon = link.icon
+              return (
+                <a
+                  key={link.name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={link.name}
+                  className={`p-1.5 rounded-full text-slate-500 hover:bg-slate-100 transition-colors ${link.color}`}
+                >
+                  <Icon size={16} />
+                </a>
+              )
+            })}
+          </div>
+
         </nav>
       </header>
 
@@ -90,19 +121,34 @@ function App() {
         {renderView()}
       </main>
 
-      {/* Sleek Dark Footer */}
-      <footer className="relative z-10 border-t border-white/10 py-10 px-8 text-center text-xs font-mono text-[#808C86]">
+      {/* Sleek Light Footer */}
+      <footer className="relative z-10 border-t border-slate-200 py-10 px-8 text-center text-xs font-mono text-slate-500 bg-white/50 backdrop-blur-md mt-16">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" />
-            <span>MUHAMMAD AMAAN — ALL SYSTEMS OPERATIONAL</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse" />
+            <span className="font-semibold text-slate-700">MUHAMMAD AMAAN — AI &amp; ML SYSTEMS ENGINEER</span>
           </div>
-          <div className="flex items-center gap-4 text-[#A0ABA5]">
-            <span>V2.5.0 DARK ATMOSPHERE</span>
+
+          <div className="flex items-center gap-4 text-slate-600">
+            {socialLinks.map((link) => {
+              const Icon = link.icon
+              return (
+                <a
+                  key={link.name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-center gap-1 hover:underline transition-colors ${link.color}`}
+                >
+                  <Icon size={14} />
+                  <span>{link.name}</span>
+                </a>
+              )
+            })}
             <span>•</span>
             <button
               onClick={() => navigate('terminal')}
-              className="text-[#00FF88] hover:underline cursor-pointer flex items-center gap-1"
+              className="text-[#10B981] hover:underline cursor-pointer flex items-center gap-1 font-bold"
             >
               <Sparkles size={12} />
               RECRUITER CLI

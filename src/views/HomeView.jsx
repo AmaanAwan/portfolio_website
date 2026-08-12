@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
-import { FolderGit2, ArrowRight, Terminal, Sparkles } from 'lucide-react'
+import { FolderGit2, ArrowRight, Terminal, Sparkles, ExternalLink } from 'lucide-react'
+import { LinkedinIcon, MailIcon, GithubIcon, InstagramIcon } from '../components/SocialIcons.jsx'
 
 const PERSONAS = [
-  'The "0 to 1" AI Systems Architect',
-  'Full-Stack AI & SaaS Engineer',
-  'Applied Machine Learning Strategist',
-  'Venture Builder & Product Operator',
+  'Full-Stack AI & Machine Learning Engineer',
+  'Multi-Agent & RAG Systems Architect',
+  'Live SaaS Developer (CreatorsFlow)',
+  'Venture Builder at Agile & Metric',
 ]
 
 function CountUpNumber({ targetValue, decimals = 2, duration = 1400, prefix = '', suffix = '' }) {
@@ -19,7 +20,7 @@ function CountUpNumber({ targetValue, decimals = 2, duration = 1400, prefix = ''
     const step = (timestamp) => {
       if (!startTimestamp) startTimestamp = timestamp
       const progress = Math.min((timestamp - startTimestamp) / duration, 1)
-      const easedProgress = 1 - Math.pow(1 - progress, 3) // cubic ease-out
+      const easedProgress = 1 - Math.pow(1 - progress, 3)
       setCurrentValue(target * easedProgress)
 
       if (progress < 1) {
@@ -53,16 +54,16 @@ function TypewriterRotator() {
       timeout = setTimeout(() => {
         setDisplayText(currentPhrase.slice(0, charIndex + 1))
         setCharIndex(charIndex + 1)
-      }, 55)
+      }, 50)
     } else if (!isDeleting && charIndex === currentPhrase.length) {
       timeout = setTimeout(() => {
         setIsDeleting(true)
-      }, 2200)
+      }, 2000)
     } else if (isDeleting && charIndex > 0) {
       timeout = setTimeout(() => {
         setDisplayText(currentPhrase.slice(0, charIndex - 1))
         setCharIndex(charIndex - 1)
-      }, 30)
+      }, 25)
     } else if (isDeleting && charIndex === 0) {
       setIsDeleting(false)
       setCurrentIndex((prev) => (prev + 1) % PERSONAS.length)
@@ -72,34 +73,41 @@ function TypewriterRotator() {
   }, [charIndex, isDeleting, currentIndex])
 
   return (
-    <div className="font-mono text-base sm:text-lg md:text-xl text-[#00FF88] flex items-center justify-center gap-2 my-6 py-2 px-4 rounded-full bg-[#00FF88]/10 border border-[#00FF88]/20 max-w-fit mx-auto shadow-[0_0_20px_rgba(0,255,136,0.1)]">
-      <span className="text-[#808C86]">$</span>
+    <div className="font-mono text-sm sm:text-base text-[#047857] flex items-center justify-center gap-2 my-5 py-2 px-4 rounded-full bg-emerald-50 border border-emerald-200 max-w-fit mx-auto shadow-sm">
+      <span className="text-emerald-500">$</span>
       <span className="font-semibold">{displayText}</span>
-      <span className="cursor-blink text-[#00FF88] font-bold">█</span>
+      <span className="cursor-blink text-[#10B981] font-bold">█</span>
     </div>
   )
 }
 
 export default function HomeView({ onNavigate }) {
+  const socialLinks = [
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/amaan-ai/', icon: LinkedinIcon, label: 'linkedin.com/in/amaan-ai' },
+    { name: 'Email', url: 'mailto:amaanawan25@gmail.com', icon: MailIcon, label: 'amaanawan25@gmail.com' },
+    { name: 'GitHub', url: 'https://github.com/AmaanAwan', icon: GithubIcon, label: 'github.com/AmaanAwan' },
+    { name: 'Instagram', url: 'https://www.instagram.com/builtby.amaan', icon: InstagramIcon, label: '@builtby.amaan' },
+  ]
+
   return (
-    <div className="view-enter min-h-[85vh] flex flex-col justify-center items-center py-12 px-4 sm:px-6">
+    <div className="view-enter min-h-[85vh] flex flex-col justify-center items-center py-10 px-4 sm:px-6">
 
-      <div className="w-full max-w-5xl mx-auto text-center space-y-8">
+      <div className="w-full max-w-4xl mx-auto text-center space-y-8">
 
-        {/* Available Pill Badge */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-[#E0E6E3] shadow-lg backdrop-blur-md hover:border-[#00FF88]/40 transition-colors">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00FF88] animate-ping" />
-          <span className="w-2 h-2 rounded-full bg-[#00FF88] -ml-5" />
-          <span>Available for High-Impact Opportunities</span>
+        {/* Status Pill Badge */}
+        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-800 shadow-sm hover:border-emerald-300 transition-colors">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
+          <span className="w-2 h-2 rounded-full bg-[#10B981] -ml-5" />
+          <span className="font-semibold">Building High-Impact AI Infrastructure &amp; Products</span>
         </div>
 
-        {/* Display Serif Main Headline */}
+        {/* Display Main Headline */}
         <div className="space-y-4">
-          <h1 className="font-serif italic text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white font-normal leading-[1.08] max-w-4xl mx-auto">
-            Welcome to my digital humble abode
+          <h1 className="font-serif italic text-4xl sm:text-6xl md:text-7xl tracking-tight text-slate-900 font-normal leading-[1.08] max-w-3xl mx-auto">
+            Muhammad Amaan
           </h1>
-          <p className="font-sans text-base sm:text-xl text-[#A0ABA5] max-w-2xl mx-auto leading-relaxed">
-            I am <span className="text-white font-semibold">Muhammad Amaan</span> — bridging deep technical AI engineering with product strategy to build autonomous systems that scale.
+          <p className="font-sans text-lg sm:text-2xl text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
+            Building autonomous multi-agent systems, deep retrieval pipelines, and live full-stack SaaS.
           </p>
         </div>
 
@@ -107,59 +115,80 @@ export default function HomeView({ onNavigate }) {
         <TypewriterRotator />
 
         {/* High-Signal Thesis Statement */}
-        <div className="glass-panel p-6 sm:p-8 rounded-3xl max-w-3xl mx-auto text-left relative overflow-hidden border border-white/10">
-          <div className="absolute top-0 right-0 p-4 text-[#00FF88]/20 pointer-events-none">
+        <div className="glass-panel-light p-6 sm:p-8 rounded-3xl text-left relative overflow-hidden border border-slate-200 shadow-sm bg-white">
+          <div className="absolute top-0 right-0 p-4 text-emerald-500/20 pointer-events-none">
             <Sparkles size={40} />
           </div>
-          <p className="font-mono text-xs text-[#00FF88] mb-2 uppercase tracking-widest font-semibold">
-            // ENGINEERING THESIS &amp; SCOPE
-          </p>
-          <p className="font-sans text-sm sm:text-base leading-relaxed text-[#D0D8D4]">
-            Bridging the gap between deep technical product engineering (RAG, vector retrieval, serverless agent orchestration) and Go-To-Market strategy. I don&apos;t just write LLM wrapper code — I architect deterministic state machines, custom-tuned bi-encoders, and resilient micro-services to validate and scale high-value business ideas.
+          <div className="flex items-center gap-2 text-xs font-mono text-[#047857] mb-2 uppercase tracking-widest font-bold">
+            <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+            // TECHNICAL THESIS &amp; PRODUCTION EXECUTION
+          </div>
+          <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-700">
+            I don&apos;t build generic LLM wrappers. I architect production-grade machine learning pipelines, custom bi-encoders, and resilient microservices. My work spans fine-tuning SPECTER2 to <strong className="text-slate-900 font-bold">0.9700 Accuracy@1</strong>, engineering <strong className="text-slate-900 font-bold">CreatorsFlow</strong> (live multi-platform SaaS with proactive OAuth token locking), and building <strong className="text-slate-900 font-bold">Google ADK Policy Red-Teaming</strong> agents with legal debate loops and <strong className="text-slate-900 font-bold">99.27% token reduction</strong>.
           </p>
         </div>
 
+        {/* Social Links Bar */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {socialLinks.map((link) => {
+            const Icon = link.icon
+            return (
+              <a
+                key={link.name}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-slate-700 hover:text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50/50 transition-all shadow-sm group"
+              >
+                <Icon size={14} className="text-slate-500 group-hover:text-emerald-600 transition-colors" />
+                <span>{link.label}</span>
+                <ExternalLink size={12} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+              </a>
+            )
+          })}
+        </div>
+
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <button
             id="home-cta-projects"
             onClick={() => onNavigate('projects')}
-            className="btn-shimmer flex items-center gap-2.5 bg-white text-[#060908] px-7 py-3.5 rounded-full font-sans font-semibold text-sm sm:text-base hover:bg-[#00FF88] transition-all duration-200 shadow-[0_0_25px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(0,255,136,0.4)] cursor-pointer group"
+            className="btn-shimmer-light flex items-center gap-2.5 bg-slate-900 text-white px-7 py-3.5 rounded-full font-sans font-semibold text-sm sm:text-base hover:bg-[#10B981] transition-all duration-200 shadow-md cursor-pointer group"
           >
             <FolderGit2 size={18} className="group-hover:scale-110 transition-transform" />
-            <span>Explore Projects &amp; Filters</span>
+            <span>View Architecture Diagrams &amp; Projects</span>
             <ArrowRight size={16} />
           </button>
 
           <button
             id="home-cta-terminal"
             onClick={() => onNavigate('terminal')}
-            className="flex items-center gap-2.5 bg-white/5 text-white border border-white/15 px-7 py-3.5 rounded-full font-sans font-medium text-sm sm:text-base hover:bg-white/10 hover:border-white/30 transition-all duration-200 cursor-pointer backdrop-blur-md"
+            className="flex items-center gap-2.5 bg-white text-slate-800 border border-slate-300 px-7 py-3.5 rounded-full font-sans font-medium text-sm sm:text-base hover:border-slate-400 hover:bg-slate-50 transition-all duration-200 cursor-pointer shadow-sm"
           >
-            <Terminal size={18} className="text-[#00FF88]" />
-            <span>Launch Recruiter CLI</span>
+            <Terminal size={18} className="text-[#10B981]" />
+            <span>Launch Recruiter AI Terminal</span>
           </button>
         </div>
 
-        {/* Interactive Metrics Telemetry Grid (Recommendation 3: Animated Roll-Up Counters) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 max-w-4xl mx-auto">
-          <div className="glass-panel p-5 rounded-2xl text-center group hover:border-[#00FF88]/30 transition-colors">
-            <div className="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">
+        {/* Interactive Metrics Roll-Up Counters */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 max-w-4xl mx-auto">
+          <div className="glass-panel-light p-5 rounded-2xl text-center border border-slate-200 bg-white">
+            <div className="text-2xl sm:text-3xl font-bold text-slate-900 font-mono mb-1">
               <CountUpNumber targetValue={0.9700} decimals={4} />
             </div>
-            <div className="text-xs text-[#A0ABA5] font-sans">Accuracy@1 in Vector RAG (SPECTER2 MNRL)</div>
+            <div className="text-xs text-slate-600 font-sans font-medium">SPECTER2 Fine-Tuning Accuracy@1</div>
           </div>
-          <div className="glass-panel p-5 rounded-2xl text-center group hover:border-[#00FF88]/30 transition-colors">
-            <div className="text-2xl sm:text-3xl font-bold text-[#00FF88] font-mono mb-1">
-              <CountUpNumber targetValue={100} decimals={0} suffix="%" /> Lock
+          <div className="glass-panel-light p-5 rounded-2xl text-center border border-slate-200 bg-white">
+            <div className="text-2xl sm:text-3xl font-bold text-[#047857] font-mono mb-1">
+              <CountUpNumber targetValue={99.27} decimals={2} suffix="%" />
             </div>
-            <div className="text-xs text-[#A0ABA5] font-sans">Zero Async Race Conditions (Asyncio Mutex)</div>
+            <div className="text-xs text-slate-600 font-sans font-medium">Google ADK Context Compression</div>
           </div>
-          <div className="glass-panel p-5 rounded-2xl text-center group hover:border-[#00FF88]/30 transition-colors">
-            <div className="text-2xl sm:text-3xl font-bold text-white font-mono mb-1">
+          <div className="glass-panel-light p-5 rounded-2xl text-center border border-slate-200 bg-white">
+            <div className="text-2xl sm:text-3xl font-bold text-slate-900 font-mono mb-1">
               <CountUpNumber targetValue={99.65} decimals={2} suffix="%" />
             </div>
-            <div className="text-xs text-[#A0ABA5] font-sans">NSL-KDD Deep Intrusion Classification</div>
+            <div className="text-xs text-slate-600 font-sans font-medium">NSL-KDD Deep Intrusion Classification</div>
           </div>
         </div>
 

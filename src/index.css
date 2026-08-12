@@ -1,35 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-dark-bg: #060908;
-  --color-dark-surface: #0C1210;
-  --color-dark-card: rgba(255, 255, 255, 0.03);
-  --color-dark-card-hover: rgba(255, 255, 255, 0.06);
-  --color-dark-border: rgba(255, 255, 255, 0.08);
-  --color-dark-border-glow: rgba(0, 255, 136, 0.25);
+  --color-light-bg: #F8FAFC;
+  --color-light-surface: #FFFFFF;
+  --color-light-card: #FFFFFF;
+  --color-light-border: #E2E8F0;
+  --color-light-border-hover: #CBD5E1;
   
-  --color-emerald-accent: #00FF88;
-  --color-emerald-glow: rgba(0, 255, 136, 0.15);
-  --color-teal-accent: #14B8A6;
-
-  --color-industry-bg: rgba(168, 85, 247, 0.12);
-  --color-industry-text: #D8B4FE;
-  --color-industry-border: rgba(168, 85, 247, 0.25);
-
-  --color-tech-bg: rgba(56, 189, 248, 0.12);
-  --color-tech-text: #7DD3FC;
-  --color-tech-border: rgba(56, 189, 248, 0.25);
-
-  --color-technique-bg: rgba(245, 158, 11, 0.14);
-  --color-technique-text: #FCD34D;
-  --color-technique-border: rgba(245, 158, 11, 0.3);
+  --color-emerald-accent: #10B981;
+  --color-emerald-dark: #047857;
+  --color-indigo-accent: #6366F1;
+  --color-indigo-dark: #4338CA;
+  --color-sky-accent: #0284C7;
+  --color-amber-accent: #D97706;
 
   --font-serif: "Newsreader", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", "Courier New", monospace;
 }
 
-/* === BASE RESET & DARK ATMOSPHERE === */
+/* === BASE RESET & LIGHT ATMOSPHERE === */
 @layer base {
   *, *::before, *::after {
     margin: 0;
@@ -39,59 +29,58 @@
 
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #060908;
-    color: #E0E6E3;
+    background-color: #F8FAFC;
+    color: #0F172A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: #00FF88;
-    color: #060908;
+    background-color: #10B981;
+    color: #FFFFFF;
   }
 }
 
-/* === ATMOSPHERIC RADIAL BACKGROUND WAVES & PULSE === */
-@keyframes ambientGlow {
-  0%, 100% { opacity: 0.07; transform: scale(1); }
-  50% { opacity: 0.12; transform: scale(1.05); }
+/* === LIGHT ATMOSPHERIC BACKGROUND GRADIENTS & CONCENTRIC RINGS === */
+@keyframes ambientLightGlow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
 }
 
-.radial-wave-bg {
+.radial-wave-bg-light {
   background: 
-    radial-gradient(circle at 50% 15%, rgba(0, 255, 136, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 80% 40%, rgba(20, 184, 166, 0.06) 0%, transparent 35%),
-    radial-gradient(circle at 20% 70%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
-  animation: ambientGlow 14s ease-in-out infinite;
+    radial-gradient(circle at 50% 12%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 85% 35%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 15% 65%, rgba(14, 165, 233, 0.05) 0%, transparent 45%);
+  animation: ambientLightGlow 14s ease-in-out infinite;
 }
 
-.concentric-rings {
+.concentric-rings-light {
   background-image: 
-    radial-gradient(circle at 50% 250px, rgba(0, 255, 136, 0.06) 0%, transparent 20%),
-    radial-gradient(circle at 50% 250px, transparent 180px, rgba(255, 255, 255, 0.03) 181px, transparent 182px),
-    radial-gradient(circle at 50% 250px, transparent 340px, rgba(255, 255, 255, 0.025) 341px, transparent 342px),
-    radial-gradient(circle at 50% 250px, transparent 500px, rgba(255, 255, 255, 0.02) 501px, transparent 502px),
-    radial-gradient(circle at 50% 250px, transparent 660px, rgba(255, 255, 255, 0.015) 661px, transparent 662px);
+    radial-gradient(circle at 50% 250px, rgba(16, 185, 129, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 50% 250px, transparent 180px, rgba(226, 232, 240, 0.7) 181px, transparent 182px),
+    radial-gradient(circle at 50% 250px, transparent 340px, rgba(226, 232, 240, 0.5) 341px, transparent 342px),
+    radial-gradient(circle at 50% 250px, transparent 500px, rgba(226, 232, 240, 0.4) 501px, transparent 502px);
 }
 
-/* === GLOWING STAR ACCENTS === */
-@keyframes starPulse {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.15); }
+/* === GLOWING ACCENT ANIMATIONS === */
+@keyframes starPulseLight {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.2); }
 }
 
-.glowing-star {
-  animation: starPulse 3s ease-in-out infinite;
+.glowing-star-light {
+  animation: starPulseLight 3s ease-in-out infinite;
 }
 
-.glowing-star-delayed {
-  animation: starPulse 4s ease-in-out infinite 1.5s;
+.glowing-star-delayed-light {
+  animation: starPulseLight 4s ease-in-out infinite 1.5s;
 }
 
 /* === TYPEWRITER CURSOR === */
@@ -108,7 +97,7 @@
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -123,7 +112,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
@@ -132,44 +121,45 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* === GLASS CARDS & MICRO-LIFT ANIMATIONS === */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.03);
+/* === LIGHT GLASS CARDS & MICRO-LIFT ANIMATIONS === */
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
-              background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
-.glass-panel:hover {
-  transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(0, 255, 136, 0.25);
-  box-shadow: 0 16px 40px -10px rgba(0, 255, 136, 0.12), 0 0 20px rgba(0, 255, 136, 0.05);
+.glass-panel-light:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08), 0 8px 15px -6px rgba(16, 185, 129, 0.06);
 }
 
-.glass-pill-nav {
-  background: rgba(12, 18, 16, 0.75);
+.glass-pill-nav-light {
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
 }
 
 /* === BUTTON SHIMMER & MICRO INTERACTION === */
-.btn-shimmer {
+.btn-shimmer-light {
   position: relative;
   overflow: hidden;
 }
 
-.btn-shimmer::after {
+.btn-shimmer-light::after {
   content: '';
   position: absolute;
   top: -50%;
@@ -179,40 +169,40 @@
   background: linear-gradient(
     60deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.4) 50%,
     transparent 70%
   );
   transform: rotate(30deg) translateX(-100%);
   transition: transform 0.8s ease;
 }
 
-.btn-shimmer:hover::after {
+.btn-shimmer-light:hover::after {
   transform: rotate(30deg) translateX(100%);
 }
 
-/* === TAG BADGES & MICRO-HOVER === */
-.tag-industry {
-  background-color: rgba(168, 85, 247, 0.12);
-  color: #D8B4FE;
-  border: 1px solid rgba(168, 85, 247, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+/* === LIGHT TAG BADGES === */
+.tag-industry-light {
+  background-color: #F3E8FF;
+  color: #6B21A8;
+  border: 1px solid #E9D5FF;
+  transition: all 0.2s ease;
 }
 
-.tag-tech {
-  background-color: rgba(56, 189, 248, 0.12);
-  color: #7DD3FC;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.tag-tech-light {
+  background-color: #E0F2FE;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
+  transition: all 0.2s ease;
 }
 
-.tag-technique {
-  background-color: rgba(245, 158, 11, 0.14);
-  color: #FCD34D;
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.tag-technique-light {
+  background-color: #FEF3C7;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+  transition: all 0.2s ease;
 }
 
-.tag-industry:hover, .tag-tech:hover, .tag-technique:hover {
+.tag-industry-light:hover, .tag-tech-light:hover, .tag-technique-light:hover {
   transform: scale(1.04);
 }
 
@@ -222,32 +212,138 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #060908;
+  background: #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: #CBD5E1;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 136, 0.4);
+  background: #10B981;
 }
 
-/* === JSON CODE BLOCK === */
-.json-block {
-  background-color: #080D0B;
-  color: #E0E6E3;
-  font-family: var(--font-mono);
-  font-size: 0.825rem;
-  line-height: 1.7;
-  padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* === MERMAID CONTAINER OVERRIDES FOR LIGHT THEME === */
+.mermaid-svg-container {
+  width: 100%;
   overflow-x: auto;
-  border-radius: 1rem;
 }
 
-.json-key { color: #00FF88; }
-.json-string { color: #7DD3FC; }
-.json-bracket { color: #FFFFFF; }
-.json-colon { color: #64748B; }
+.mermaid-svg-container svg {
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Nodes Styling */
+.mermaid-svg-container .node rect,
+.mermaid-svg-container .node polygon,
+.mermaid-svg-container .node circle,
+.mermaid-svg-container .node path {
+  fill: #FFFFFF !important;
+  stroke: #94A3B8 !important;
+  stroke-width: 1.5px !important;
+  rx: 8px !important;
+  ry: 8px !important;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.04)) !important;
+}
+
+.mermaid-svg-container .node foreignObject {
+  overflow: visible !important;
+}
+
+.mermaid-svg-container .node foreignObject div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+
+.mermaid-svg-container .node .label,
+.mermaid-svg-container .node text,
+.mermaid-svg-container .node span,
+.mermaid-svg-container .node div,
+.mermaid-svg-container .node i,
+.mermaid-svg-container .node b {
+  color: #0F172A !important;
+  fill: #0F172A !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+/* Subgraph Clusters */
+.mermaid-svg-container .cluster rect {
+  fill: #F8FAFC !important;
+  stroke: #CBD5E1 !important;
+  stroke-width: 1.5px !important;
+  rx: 12px !important;
+  ry: 12px !important;
+}
+
+.mermaid-svg-container .cluster-label span,
+.mermaid-svg-container .cluster text,
+.mermaid-svg-container .cluster .label {
+  color: #047857 !important;
+  fill: #047857 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  font-family: var(--font-mono) !important;
+}
+
+/* Edge Paths & Lines */
+.mermaid-svg-container .edgePath .path,
+.mermaid-svg-container .flowchart-link {
+  stroke: #475569 !important;
+  stroke-width: 1.75px !important;
+}
+
+.mermaid-svg-container .marker,
+.mermaid-svg-container marker path {
+  fill: #475569 !important;
+  stroke: #475569 !important;
+}
+
+/* Edge Labels - PREVENT FOREIGN OBJECT CLIPPING & TEXT DISPLACEMENT */
+.mermaid-svg-container foreignObject {
+  overflow: visible !important;
+}
+
+.mermaid-svg-container foreignObject div,
+.mermaid-svg-container foreignObject p,
+.mermaid-svg-container foreignObject span {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.mermaid-svg-container .edgeLabel,
+.mermaid-svg-container .edgeLabel rect,
+.mermaid-svg-container .edgeLabel span,
+.mermaid-svg-container .edgeLabel text,
+.mermaid-svg-container .edgeLabel tspan,
+.mermaid-svg-container .edgeLabel div,
+.mermaid-svg-container .edgeLabel p,
+.mermaid-svg-container .edgeTerminals {
+  color: #0F172A !important;
+  fill: #0F172A !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  font-family: var(--font-mono) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.mermaid-svg-container .edgeLabel rect,
+.mermaid-svg-container .edgeLabel label,
+.mermaid-svg-container .edgeLabel span,
+.mermaid-svg-container .edgeLabel div {
+  background-color: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}

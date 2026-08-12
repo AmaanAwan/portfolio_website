@@ -1,34 +1,36 @@
 import kgData from '../../agent/knowledge_graph.json'
 
+const GCP_SERVERLESS_URL = import.meta.env.VITE_RECRUITER_AGENT_URL || 'https://recruiter-adk-agent-uc.a.run.app'
+
 const PERSONA_PROMPTS = {
   'Tech Lead': {
     title: 'Lead Systems Architect & Tech Lead Persona',
     focus: 'Technical trade-offs, system concurrency (asyncio.Lock), PyTorch fine-tuning metrics, and architecture patterns.',
-    badgeColor: 'bg-emerald-500/10 text-[#00FF88] border-[#00FF88]/30',
+    badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   },
   'HR Partner': {
     title: 'Talent Acquisition & HR Partner Persona',
     focus: 'Leadership (GDG Campus Director leading 50 developers), education (COMSATS BS AI June 2026), work ethic, and availability.',
-    badgeColor: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+    badgeColor: 'bg-sky-50 text-sky-800 border-sky-200',
   },
   'Founder': {
     title: 'Founder & Venture Operator Persona',
     focus: '0-to-1 execution speed, Agile & Metric incubator, production live SaaS (CreatorsFlow), customer value, and rapid execution.',
-    badgeColor: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+    badgeColor: 'bg-purple-50 text-purple-800 border-purple-200',
   },
   'Executive': {
     title: 'Executive AI Advisor Persona',
     focus: 'Strategic AI literature search (ResMind), enterprise intrusion security (NIDS), scalable cloud architecture, and ROI.',
-    badgeColor: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+    badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
   },
 }
 
 class RecruiterAgentService {
   constructor() {
-    self.kgData = kgData
-    self.nodes = kgData.nodes || []
-    self.edges = kgData.edges || []
-    self.candidate = kgData.candidate || {}
+    this.kgData = kgData
+    this.nodes = kgData.nodes || []
+    this.edges = kgData.edges || []
+    this.candidate = kgData.candidate || {}
   }
 
   getPersonas() {
@@ -36,16 +38,49 @@ class RecruiterAgentService {
   }
 
   getKnowledgeGraph() {
-    return self.kgData
+    return this.kgData
+  }
+
+  // Serverless GCP Call with Client-Side Graph RAG Fallback Engine
+  async queryGraph(query, persona = 'Tech Lead') {
+    // Attempt remote serverless GCP call first if available
+    try {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 3500) // 3.5s timeout
+
+      const response = await fetch(`${GCP_SERVERLESS_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, persona }),
+        signal: controller.signal,
+      })
+
+      clearTimeout(timeoutId)
+
+      if (response.ok) {
+        const data = await response.json()
+        if (data && data.agentResponse) {
+          return {
+            ...data,
+            isServerlessGCP: true,
+            serverlessUrl: GCP_SERVERLESS_URL,
+          }
+        }
+      }
+    } catch {
+      // Gracefully fall back to deterministic local Graph RAG engine
+    }
+
+    return this.queryGraphLocal(query, persona)
   }
 
   // Client-Side Graph RAG Traversal Engine
-  queryGraph(query, persona = 'Tech Lead') {
+  queryGraphLocal(query, persona = 'Tech Lead') {
     const qLower = query.toLowerCase()
     const tokens = qLower.split(/\W+/).filter(t => t.length > 2 && !['the', 'and', 'what', 'how', 'about', 'is', 'his', 'for'].includes(t))
 
     // 1. Seed node matching
-    const seedNodes = self.nodes.filter(node => {
+    const seedNodes = this.nodes.filter(node => {
       const searchStr = `${node.label} ${node.summary || ''} ${node.description || ''} ${node.category || ''}`.toLowerCase()
       return tokens.some(t => searchStr.includes(t))
     })
@@ -55,13 +90,13 @@ class RecruiterAgentService {
     const trace = []
 
     // 2. Multi-hop traversal
-    self.edges.forEach(edge => {
+    this.edges.forEach(edge => {
       if (seedIds.has(edge.source) || seedIds.has(edge.target)) {
         visitedIds.add(edge.source)
         visitedIds.add(edge.target)
 
-        const srcNode = self.nodes.find(n => n.id === edge.source)
-        const tgtNode = self.nodes.find(n => n.id === edge.target)
+        const srcNode = this.nodes.find(n => n.id === edge.source)
+        const tgtNode = this.nodes.find(n => n.id === edge.target)
 
         if (srcNode && tgtNode) {
           trace.push({
@@ -74,14 +109,35 @@ class RecruiterAgentService {
       }
     })
 
-    const retrievedNodes = self.nodes.filter(n => visitedIds.has(n.id))
+    const retrievedNodes = this.nodes.filter(n => visitedIds.has(n.id))
 
     // 3. Response Generation (Persona Synthesizer)
     let agentResponse = ''
 
     if (qLower.includes('policy') || qLower.includes('red team') || qLower.includes('red-team') || qLower.includes('fastmcp') || qLower.includes('bylaw') || qLower.includes('debate')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[TECH LEAD ANALYSIS]: Automated Regulatory Robustness & Policy Red-Teaming System:\n• Multi-Agent Adversarial Debate: Attacker vs. Defender vs. Judge loop built on Google ADK with Gemini 2.5 Pro & Flash to discover regulatory vulnerabilities in statutory documents.\n• SSE Transport Upgrade: Migrated FastMCP from stdio to asynchronous Server-Sent Events (SSE) HTTP transport over local loopback, eliminating IPC deadlocks during parallel sub-agent tool execution.\n• Legal Hierarchical RAG: LlamaCloud agentic OCR + HierarchicalNodeParser (2048->512->128 tokens) with FAISS AutoMergingRetriever to query precision leaf nodes while expanding parent context.\n• 99.27% Context Compression: TurnSummarizerAgent compresses ~12k token tool returns into ~180-token Pydantic TurnSummary structs across turns, preventing LLM attention rot.`
+        agentResponse = `[TECH LEAD ARCHITECTURE SPECIFICATION]: Automated Policy Red-Teaming System
+
+• System Overview: Multi-Agent Adversarial Debate & Legal Hierarchical RAG framework stress-testing statutory documents.
+• Data Flow: Raw Policy PDFs ──► LlamaCloud Ingestion ──► 2048/512/128-token Hierarchical Nodes ──► FAISS Vector DB ──► FastMCP SSE HTTP Bridge (:8090) ──► Google ADK Orchestrator (Attacker vs Defender vs Judge) ──► Grounded Audit JSON.
+
+\`\`\`mermaid
+graph TD
+    A[Statutory PDF Documents] -->|LlamaCloud Agentic OCR| B[Hierarchical Nodes 2048 / 512 / 128]
+    B -->|text-embedding-004| C[(FAISS Vector DB)]
+    C -->|AutoMergingRetriever| D[FastMCP SSE HTTP Bridge :8090]
+    D -->|Tool Request| E[Google ADK Multi-Agent Orchestrator]
+    E --> F[AttackerAgent: Exploit Loophole Proposals]
+    F --> G[DefenderAgent: Statutory Rebuttal Rules]
+    G --> H[TurnSummarizerAgent: 99.27% Context Compression]
+    H --> I[Stakeholder Swarm: Citizen & Business Proxies]
+    I --> J[Senior JudgeAgent: Grounded Loophole Report JSON]
+\`\`\`
+
+Key Metrics:
+- 99.27% Token Compression: 73,728 raw tokens reduced to ~540 tokens across 3 debate turns via TurnSummarizerAgent.
+- 0 IPC Deadlocks: Migrated FastMCP stdio to async Server-Sent Events (SSE) HTTP transport.
+- 100% Statutory Provenance: Typed regex AST parser extracting § clauses, page numbers, and vector similarity scores.`
       } else {
         agentResponse = `Amaan engineered an Automated Policy Red-Teaming System using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE. It stress-tests municipal bylaws through an adversarial debate loop (Attacker vs Defender vs Judge) and hierarchical RAG, reducing context window expansion by 99.27% while guaranteeing statutory grounding with 100% provenance.`
       }
@@ -123,12 +179,13 @@ class RecruiterAgentService {
       seedNodes: seedNodes.map(n => n.label),
       visitedNodesCount: retrievedNodes.length,
       retrievedNodes,
+      isServerlessGCP: false,
     }
   }
 
   evaluateJdFit(jdText) {
     const lower = jdText.toLowerCase()
-    const matchedNodes = self.nodes.filter(n => {
+    const matchedNodes = this.nodes.filter(n => {
       return lower.includes(n.label.toLowerCase()) || (n.category && lower.includes(n.category.toLowerCase()))
     })
 

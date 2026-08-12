@@ -38,7 +38,7 @@ function App() {
     { id: 'projects', label: 'Projects & Architectures', icon: FolderGit2 },
     { id: 'experience', label: 'Experience', icon: Briefcase },
     { id: 'education', label: 'Edu & Skills', icon: GraduationCap },
-    { id: 'terminal', label: 'Recruiter Agent', icon: Terminal },
+    { id: 'terminal', label: 'Recruiter Agent', icon: Terminal, badge: 'In Dev' },
   ]
 
   const socialLinks = [
@@ -89,6 +89,13 @@ function App() {
                 >
                   <Icon size={14} className={isActive ? 'text-white' : 'opacity-70'} />
                   <span>{item.label}</span>
+                  {item.badge && (
+                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                      isActive ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-800 border border-amber-300'
+                    }`}>
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               )
             })}

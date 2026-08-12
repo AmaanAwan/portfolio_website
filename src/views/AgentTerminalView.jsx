@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { Sparkles, Send, Network, FileText, Bot, RefreshCw } from 'lucide-react'
+import { Sparkles, Send, Network, FileText, Bot, RefreshCw, Construction, AlertTriangle } from 'lucide-react'
 import { recruiterAgentService } from '../services/recruiterAgentService.js'
 import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
 import JdFitAnalyzerModal from '../components/JdFitAnalyzerModal.jsx'
+import InDevelopmentModal from '../components/InDevelopmentModal.jsx'
 import MermaidDiagram from '../components/MermaidDiagram.jsx'
 
 const INITIAL_LOGS = [
@@ -20,6 +21,7 @@ export default function AgentTerminalView({ _onNavigate }) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [showGraph, setShowGraph] = useState(false)
   const [isJdModalOpen, setIsJdModalOpen] = useState(false)
+  const [isInDevModalOpen, setIsInDevModalOpen] = useState(true)
   const [latestTrace, setLatestTrace] = useState(null)
   const [visitedNodes, setVisitedNodes] = useState([])
 
@@ -71,6 +73,27 @@ export default function AgentTerminalView({ _onNavigate }) {
   return (
     <div className="view-enter min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8">
       
+      {/* In Development Top Alert Banner */}
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-amber-900 shadow-sm animate-fadeIn">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-2.5 w-2.5 relative">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+          </span>
+          <div className="flex items-center gap-1.5 font-bold">
+            <Construction size={14} className="text-amber-600" />
+            <span>STATUS: IN DEVELOPMENT</span>
+          </div>
+          <span className="hidden sm:inline text-slate-600">— Recruiter Agent &amp; Graph RAG model tools are under active refinement.</span>
+        </div>
+        <button
+          onClick={() => setIsInDevModalOpen(true)}
+          className="px-3 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-300/80 text-amber-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+        >
+          <span>View Dev Notice Banner</span>
+        </button>
+      </div>
+
       {/* Header */}
       <div className="text-center space-y-3 max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono shadow-sm">
@@ -294,6 +317,12 @@ export default function AgentTerminalView({ _onNavigate }) {
       <JdFitAnalyzerModal
         isOpen={isJdModalOpen}
         onClose={() => setIsJdModalOpen(false)}
+      />
+
+      {/* In Development Popup Banner Modal */}
+      <InDevelopmentModal
+        isOpen={isInDevModalOpen}
+        onClose={() => setIsInDevModalOpen(false)}
       />
 
     </div>

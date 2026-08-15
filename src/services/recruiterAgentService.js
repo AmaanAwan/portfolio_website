@@ -1,16 +1,17 @@
 import kgData from '../../agent/knowledge_graph.json'
 
-const GCP_SERVERLESS_URL = import.meta.env.VITE_RECRUITER_AGENT_URL || 'https://recruiter-adk-agent-uc.a.run.app'
+// Relative /api by default for Vercel Serverless deployment, with env override support
+const API_BASE_URL = import.meta.env.VITE_RECRUITER_AGENT_URL || ''
 
 const PERSONA_PROMPTS = {
   'Tech Lead': {
     title: 'Lead Systems Architect & Tech Lead Persona',
-    focus: 'Technical trade-offs, system concurrency (asyncio.Lock), PyTorch fine-tuning metrics, and architecture patterns.',
+    focus: 'Technical trade-offs, system concurrency (asyncio.Lock), PyTorch fine-tuning metrics, FastMCP SSE, and architecture patterns.',
     badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   },
   'HR Partner': {
     title: 'Talent Acquisition & HR Partner Persona',
-    focus: 'Leadership (GDG Campus Director leading 50 developers), education (COMSATS BS AI June 2026), work ethic, and availability.',
+    focus: 'Leadership (GDG Campus Director leading 50 developers), education (COMSATS BS AI June 2026), certifications, work ethic, and availability.',
     badgeColor: 'bg-sky-50 text-sky-800 border-sky-200',
   },
   'Founder': {
@@ -20,7 +21,7 @@ const PERSONA_PROMPTS = {
   },
   'Executive': {
     title: 'Executive AI Advisor Persona',
-    focus: 'Strategic AI literature search (ResMind), enterprise intrusion security (NIDS), scalable cloud architecture, and ROI.',
+    focus: 'Strategic AI literature search (ResMind), enterprise intrusion security (NIDS), scalable serverless cloud architecture, and ROI.',
     badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
   },
 }
@@ -41,14 +42,14 @@ class RecruiterAgentService {
     return this.kgData
   }
 
-  // Serverless GCP Call with Client-Side Graph RAG Fallback Engine
+  // Serverless API Call with graceful Client-Side Graph RAG Fallback Engine
   async queryGraph(query, persona = 'Tech Lead') {
-    // Attempt remote serverless GCP call first if available
     try {
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 3500) // 3.5s timeout
+      const timeoutId = setTimeout(() => controller.abort(), 6000)
 
-      const response = await fetch(`${GCP_SERVERLESS_URL}/api/chat`, {
+      const endpoint = `${API_BASE_URL}/api/chat`
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query, persona }),
@@ -59,16 +60,22 @@ class RecruiterAgentService {
 
       if (response.ok) {
         const data = await response.json()
-        if (data && data.agentResponse) {
+        if (data && (data.agent_response || data.agentResponse)) {
           return {
-            ...data,
-            isServerlessGCP: true,
-            serverlessUrl: GCP_SERVERLESS_URL,
+            query: data.query || query,
+            persona: data.persona || persona,
+            agentResponse: data.agent_response || data.agentResponse,
+            graphTrace: data.graph_trace || data.graphTrace || [],
+            seedNodes: data.seed_nodes || data.seedNodes || [],
+            visitedNodesCount: data.nodes_visited_count || data.visitedNodesCount || 0,
+            retrievedNodes: data.retrieved_nodes || [],
+            isServerless: true,
+            isLiveGemini: Boolean(data.is_live_gemini),
           }
         }
       }
-    } catch {
-      // Gracefully fall back to deterministic local Graph RAG engine
+    } catch (err) {
+      console.warn('[RecruiterAgentService] Serverless call unreachable, falling back to local Graph RAG engine:', err.message)
     }
 
     return this.queryGraphLocal(query, persona)
@@ -77,15 +84,24 @@ class RecruiterAgentService {
   // Client-Side Graph RAG Traversal Engine
   queryGraphLocal(query, persona = 'Tech Lead') {
     const qLower = query.toLowerCase()
-    const tokens = qLower.split(/\W+/).filter(t => t.length > 2 && !['the', 'and', 'what', 'how', 'about', 'is', 'his', 'for'].includes(t))
+    const tokens = qLower
+      .split(/\W+/)
+      .filter(t => t.length > 2 && !['the', 'and', 'what', 'how', 'about', 'is', 'his', 'for', 'tell', 'does'].includes(t))
 
-    // 1. Seed node matching
+    // 1. Seed node matching across labels, aliases, summaries
     const seedNodes = this.nodes.filter(node => {
-      const searchStr = `${node.label} ${node.summary || ''} ${node.description || ''} ${node.category || ''}`.toLowerCase()
-      return tokens.some(t => searchStr.includes(t))
+      const searchStr = `${node.label} ${(node.aliases || []).join(' ')} ${node.summary || ''} ${node.description || ''} ${node.detail || ''}`.toLowerCase()
+      return tokens.some(t => searchStr.includes(t)) || (node.aliases && node.aliases.some(a => qLower.includes(a.toLowerCase())))
     })
 
     const seedIds = new Set(seedNodes.map(n => n.id))
+    if (seedIds.size === 0) {
+      seedIds.add('policy_red_team')
+      seedIds.add('creatorsflow')
+      seedIds.add('specter2_finetune')
+      seedIds.add('resmind')
+    }
+
     const visitedIds = new Set(seedIds)
     const trace = []
 
@@ -130,8 +146,7 @@ graph TD
     E --> F[AttackerAgent: Exploit Loophole Proposals]
     F --> G[DefenderAgent: Statutory Rebuttal Rules]
     G --> H[TurnSummarizerAgent: 99.27% Context Compression]
-    H --> I[Stakeholder Swarm: Citizen & Business Proxies]
-    I --> J[Senior JudgeAgent: Grounded Loophole Report JSON]
+    H --> I[Senior JudgeAgent: Grounded Loophole Report JSON]
 \`\`\`
 
 Key Metrics:
@@ -141,34 +156,38 @@ Key Metrics:
       } else {
         agentResponse = `Amaan engineered an Automated Policy Red-Teaming System using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE. It stress-tests municipal bylaws through an adversarial debate loop (Attacker vs Defender vs Judge) and hierarchical RAG, reducing context window expansion by 99.27% while guaranteeing statutory grounding with 100% provenance.`
       }
-    } else if (qLower.includes('creatorsflow') || qLower.includes('concurrency') || qLower.includes('financial') || qLower.includes('oauth') || qLower.includes('analytics')) {
+    } else if (qLower.includes('creatorsflow') || qLower.includes('concurrency') || qLower.includes('financial') || qLower.includes('oauth') || qLower.includes('analytics') || qLower.includes('mutex')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[TECH LEAD ANALYSIS]: CreatorsFlow — Multi-Platform Social Analytics & Financial OS:\n• Proactive Token Sync Engine: Handles 5 unique OAuth expiration windows across 6 networks (YouTube, Meta/Instagram, TikTok, Facebook, Patreon, Shopify) using per-user-platform \`asyncio.Lock\` protection with a 300-second TTL pre-expiry buffer to prevent refresh race conditions.\n• Direct Parallel API Orchestration: Concurrent async I/O via \`asyncio.gather\` aggregating 60+ unified endpoints in under 450ms, cutting dashboard latency by over 70%.\n• Creator Financial OS: Built a multi-currency reconciliation engine (7 global currencies) featuring CSV delimiter auto-sniffing with SHA-256 row-hash deduplication and multi-tenant PostgreSQL RLS policies.`
+        agentResponse = `[TECH LEAD ANALYSIS]: CreatorsFlow — Multi-Platform Social Analytics & Financial OS:\n• Proactive Token Sync Engine: Handles 5 unique OAuth expiration windows across 6 networks (YouTube, Meta/Instagram, TikTok, Facebook, Patreon, Shopify) using per-user-platform \`asyncio.Lock\` protection with a 300-second TTL pre-expiry buffer to prevent refresh race conditions.\n• Direct Parallel API Orchestration: Concurrent async I/O via \`asyncio.gather\` aggregating 60+ unified endpoints in under 450ms, cutting dashboard latency by over 70%.\n• Ingestion Security: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.\n• Creator Financial OS: Built a multi-currency reconciliation engine (7 global currencies) featuring CSV delimiter auto-sniffing with SHA-256 row-hash deduplication and multi-tenant PostgreSQL RLS policies.`
       } else if (persona === 'Founder') {
         agentResponse = `[FOUNDER / VENTURE PERSPECTIVE]: CreatorsFlow showcases Amaan's 0-to-1 production execution. He built a unified Social Analytics & Financial OS for independent creators to eliminate operational fragmentation across 6 major networks. Features automated P&L statements, sponsorship deal Kanban pipelines (Negotiation -> Paid), and multi-currency affiliate tracking.`
       } else {
-        agentResponse = `CreatorsFlow is a production-live SaaS platform (in beta testing) built by Amaan. It unifies social performance analytics across 6 networks with a comprehensive Creator Financial OS, proactive OAuth token locking, and parallelized metric aggregation.`
+        agentResponse = `CreatorsFlow is a production-live SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with a comprehensive Creator Financial OS, proactive OAuth token locking, and parallelized metric aggregation (<450ms).`
       }
-    } else if (qLower.includes('specter') || qLower.includes('accuracy') || qLower.includes('embedding') || qLower.includes('fine-tune') || qLower.includes('pytorch')) {
+    } else if (qLower.includes('specter') || qLower.includes('accuracy') || qLower.includes('embedding') || qLower.includes('fine-tune') || qLower.includes('pytorch') || qLower.includes('mnrl')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[DEEP LEARNING SPECIFICATION]: Fine-tuned SPECTER2 Proximity Embedder (110M params) using a two-phase crash-safe architecture:\n• Phase 1 (CPU Denoising): Isolated 10 domain corpora to mine BM25 Okapi lexical candidates, denoised via an MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and avoid the False Negative Trap.\n• Phase 2 (GPU Optimization): Trained proximity adapters on Colab T4 GPU using PyTorch Multiple Negatives Ranking Loss (MNRL) with a 16x32 contrastive batch matrix.\n• Context Aggregation: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.\n• Result: InformationRetrievalEvaluator (MRR@10) on a 10% holdout split elevated Accuracy@1 from 0.30 to 0.9700.`
+        agentResponse = `[DEEP LEARNING SPECIFICATION]: Fine-tuned SPECTER2 Proximity Embedder (110M params) using a two-phase crash-safe architecture:\n• Phase 1 (CPU Denoising): Isolated 10 domain corpora to mine BM25 Okapi lexical candidates, denoised via an MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and avoid the False Negative Trap.\n• Phase 2 (GPU Optimization): Trained proximity adapters on Colab T4 GPU using PyTorch Multiple Negatives Ranking Loss (MNRL) with a 16x32 contrastive batch matrix (31 implicit negatives per anchor).\n• Context Aggregation: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.\n• Result: InformationRetrievalEvaluator (MRR@10) on a 10% holdout split elevated Accuracy@1 from 0.30 to 0.9700 with a 65% VRAM reduction.`
       } else {
         agentResponse = `Amaan fine-tuned AllenAI's SPECTER2 AI embedding model using PyTorch and contrastive learning (MNRL). By designing a custom BM25 + Cross-Encoder denoising algorithm, he boosted paper retrieval accuracy from 30% to an outstanding 97.00% (Accuracy@1).`
       }
-    } else if (qLower.includes('resmind') || qLower.includes('rag') || qLower.includes('meeting') || qLower.includes('paper')) {
+    } else if (qLower.includes('resmind') || qLower.includes('rag') || qLower.includes('meeting') || qLower.includes('paper') || qLower.includes('overleaf')) {
       agentResponse = `[RESMIND RAG SYSTEM]: ResMind is an AI Academic Literature Discovery & Meeting Intelligence platform:\n• Diarized Transcription: MeetingBaas headless bots capture Google Meet/Zoom audio for Gladia ASR near real-time transcription.\n• Dual-Model Vector Space: Decoupled 8192-token Nomic embeddings (for conversational RAG) from 768-dim SPECTER2 embeddings (for scientific papers).\n• 7-Query LLM Fan-out: Queries Semantic Scholar (S2AG), re-ranking results via Reciprocal Rank Fusion (RRF, K=60).\n• Document Parsing & Drafts: Isolated table bounding boxes into Markdown using pdfplumber, with automated LaTeX export to Overleaf.`
     } else if (qLower.includes('deepfake') || qLower.includes('vision') || qLower.includes('image')) {
       agentResponse = `[COMPUTER VISION PIPELINE]: Synthetic Media Detector using a dual framework:\n• PyTorch Discriminator: 4 convolutional blocks with BatchNorm and AdaptiveAvgPool2d, achieving 85.00% validation accuracy with early stopping after 27 epochs.\n• TensorFlow Keras CNN: 830,913 trainable parameters with real-time ImageDataGenerator augmentation (rotation, zoom, shift) on 6,500 images.`
     } else if (qLower.includes('nids') || qLower.includes('intrusion') || qLower.includes('cybersecurity') || qLower.includes('smote')) {
       agentResponse = `[CYBERSECURITY ANN]: Network Intrusion Detection System built on TensorFlow/Keras analyzing NSL-KDD packet headers. Applied Synthetic Minority Over-sampling (SMOTE) to balance rare attack vectors (DoR, Probe, R2L, U2R), achieving 99.65% classification accuracy on unseen test traffic.`
-    } else if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('comsats') || qLower.includes('gcp')) {
-      agentResponse = `[EDUCATION & CERTIFICATIONS]: Amaan is completing his B.S. in Artificial Intelligence at COMSATS University Islamabad (Graduating June 2026). He holds official Google Cloud Agent Development Kit (ADK) & Vertex AI Studio certifications alongside Microsoft Azure AI Fundamentals.`
+    } else if (qLower.includes('experience') || qLower.includes('career') || qLower.includes('rezinx') || qLower.includes('agile') || qLower.includes('zimli')) {
+      agentResponse = `[CAREER CHRONOLOGY & ROLES]:\n1. Agile & Metric (Founder & Venture Builder, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.\n2. RezinX / CreatorsFlow (Lead Full-Stack AI Engineer, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.\n3. Zimli Technologies (AI Engineering Intern, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.\n4. GDG Campus Director (2023–2026): Led 50 developers hosting nationwide AI workshops.`
+    } else if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('comsats') || qLower.includes('gcp') || qLower.includes('cert')) {
+      agentResponse = `[EDUCATION & CERTIFICATIONS]: Amaan is completing his B.S. in Artificial Intelligence at COMSATS University Islamabad (Graduation: June 2026). He holds official Google Cloud Agent Development Kit (ADK) & Vertex AI Studio certifications alongside Microsoft Azure AI Fundamentals.`
     } else if (qLower.includes('lead') || qLower.includes('gdg') || qLower.includes('community') || qLower.includes('event')) {
       agentResponse = `[LEADERSHIP & COMMUNITY]: As GDG Campus Director (2023–2026), Amaan led a cross-functional network of 50 team members. He conceptualized and hosted the nationwide 'For the Love of AI' event series (Agentic & Startup editions) teaching rapid AI prototyping to hundreds of developers.`
+    } else if (qLower.includes('hire') || qLower.includes('contact') || qLower.includes('email') || qLower.includes('available')) {
+      agentResponse = `Muhammad Amaan is actively available for high-impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI roles. You can contact him at amaanawan25@gmail.com, connect on LinkedIn (https://www.linkedin.com/in/amaan-ai/), or review his open-source work at https://github.com/AmaanAwan.`
     } else {
       const pList = retrievedNodes.filter(n => n.type === 'PROJECT').map(n => n.label)
-      const tList = retrievedNodes.filter(n => n.type === 'TECHNOLOGY').map(n => n.label)
-      agentResponse = `[GRAPH RAG SYNTHESIS]: Based on your query regarding '${query}', Amaan's knowledge graph highlights direct capability in ${pList.join(', ') || 'CreatorsFlow and ResMind'}, utilizing ${tList.join(', ') || 'Python, PyTorch, FastAPI, Supabase, and Google Cloud ADK'}. Adapt persona controls above or paste a Job Description for real-time fit analysis!`
+      const sList = retrievedNodes.filter(n => n.type === 'SKILL').map(n => n.label)
+      agentResponse = `[GRAPH RAG SYNTHESIS]: Based on your query regarding '${query}', Amaan's knowledge graph highlights direct production capability in ${pList.join(', ') || 'CreatorsFlow, Policy Red-Teaming, and ResMind'}, utilizing ${sList.join(', ') || 'Google ADK, FastAPI, PyTorch, Supabase, and React'}. Adapt persona controls above or paste a Job Description for real-time fit analysis!`
     }
 
     return {
@@ -179,30 +198,35 @@ Key Metrics:
       seedNodes: seedNodes.map(n => n.label),
       visitedNodesCount: retrievedNodes.length,
       retrievedNodes,
-      isServerlessGCP: false,
+      isServerless: false,
+      isLiveGemini: false,
     }
   }
 
   evaluateJdFit(jdText) {
     const lower = jdText.toLowerCase()
     const matchedNodes = this.nodes.filter(n => {
-      return lower.includes(n.label.toLowerCase()) || (n.category && lower.includes(n.category.toLowerCase()))
+      return (
+        lower.includes(n.label.toLowerCase()) ||
+        (n.category && lower.includes(n.category.toLowerCase())) ||
+        (n.aliases && n.aliases.some(a => lower.includes(a.toLowerCase())))
+      )
     })
 
-    const matchedTech = matchedNodes.filter(n => n.type === 'TECHNOLOGY').map(n => n.label)
+    const matchedSkills = matchedNodes.filter(n => n.type === 'SKILL').map(n => n.label)
     const matchedProjects = matchedNodes.filter(n => n.type === 'PROJECT').map(n => n.label)
     const matchedTechniques = matchedNodes.filter(n => n.type === 'TECHNIQUE').map(n => n.label)
     const matchedMetrics = matchedNodes.filter(n => n.type === 'METRIC').map(n => n.label)
 
-    const score = Math.min(99, Math.max(72, 70 + (matchedTech.length * 4) + (matchedProjects.length * 5)))
+    const score = Math.min(99, Math.max(72, 70 + (matchedSkills.length * 4) + (matchedProjects.length * 5) + (matchedTechniques.length * 3)))
 
     return {
       scorePercentage: score,
-      matchedTech: matchedTech.length ? matchedTech : ['Python', 'FastAPI', 'PyTorch', 'React', 'Google Cloud ADK'],
-      matchedProjects: matchedProjects.length ? matchedProjects : ['CreatorsFlow', 'ResMind'],
-      matchedTechniques: matchedTechniques.length ? matchedTechniques : ['Contrastive Learning (MNRL)', 'Asyncio Concurrency', 'Graph RAG'],
-      matchedMetrics: matchedMetrics.length ? matchedMetrics : ['0.9700 Accuracy@1', '99.65% NIDS Accuracy'],
-      summary: `Muhammad Amaan exhibits a ${score}% direct skill and architectural alignment with this Job Description. He brings production-proven experience building RAG pipelines, FastAPI backends, and Google ADK agentic workflows.`,
+      matchedTech: matchedSkills.length ? matchedSkills : ['Large Language Models & Agentic AI', 'FastAPI & Backend Concurrency', 'Model Fine-Tuning & Contrastive Learning', 'PostgreSQL, Supabase & Pgvector'],
+      matchedProjects: matchedProjects.length ? matchedProjects : ['CreatorsFlow', 'Policy Red-Teaming', 'ResMind'],
+      matchedTechniques: matchedTechniques.length ? matchedTechniques : ['Asyncio.Lock Mutex Concurrency Guard', 'TurnSummarizer 99.27% Context Compression', 'PyTorch Multiple Negatives Ranking Loss (MNRL)'],
+      matchedMetrics: matchedMetrics.length ? matchedMetrics : ['0.9700 Retrieval Accuracy@1', '99.65% Network Intrusion Accuracy', '99.27% Token Compression'],
+      summary: `Muhammad Amaan exhibits a ${score}% direct skill and architectural alignment with this Job Description. He brings production-proven experience building multi-agent RAG systems (Google ADK), high-concurrency FastAPI backends, and fine-tuning contrastive retrieval models.`,
     }
   }
 }

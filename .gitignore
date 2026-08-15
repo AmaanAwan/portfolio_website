@@ -12,6 +12,21 @@ dist
 dist-ssr
 *.local
 
+# Environment variables & secrets (CRITICAL: Never commit API keys)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+env/
+venv/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

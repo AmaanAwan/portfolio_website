@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Sparkles, Send, Network, FileText, Bot, RefreshCw, Construction, AlertTriangle } from 'lucide-react'
+import { Sparkles, Send, Network, FileText, Bot, RefreshCw, Construction, CheckCircle2 } from 'lucide-react'
 import { recruiterAgentService } from '../services/recruiterAgentService.js'
 import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
@@ -8,10 +8,10 @@ import InDevelopmentModal from '../components/InDevelopmentModal.jsx'
 import MermaidDiagram from '../components/MermaidDiagram.jsx'
 
 const INITIAL_LOGS = [
-  { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) Session [v2.5.0]...' },
-  { type: 'system', text: 'Loaded Graph RAG Index: agent/knowledge_graph.json (35 nodes, 22 edges)' },
-  { type: 'system', text: 'Connected to GCP Cloud Run Serverless Target [https://recruiter-adk-agent-uc.a.run.app]' },
-  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK and Graph RAG on Google Cloud. Select a Recruiter Persona above, inspect the Entity Graph, or ask me about his technical architecture, PyTorch fine-tuning, or availability!" },
+  { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) & GenAI Engine [v2.6.0]...' },
+  { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 6 Projects, 5 Roles, 25+ Skills & Techniques' },
+  { type: 'system', text: 'Connected to Vercel Serverless / Google Cloud ADK API [/api/chat]' },
+  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK, Gemini, and Graph RAG. Select a Recruiter Persona above, inspect the reconstructed Entity Graph, or ask me about his technical architectures, PyTorch fine-tuning, system concurrency, or availability!" },
 ]
 
 export default function AgentTerminalView({ _onNavigate }) {
@@ -21,7 +21,7 @@ export default function AgentTerminalView({ _onNavigate }) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [showGraph, setShowGraph] = useState(false)
   const [isJdModalOpen, setIsJdModalOpen] = useState(false)
-  const [isInDevModalOpen, setIsInDevModalOpen] = useState(true)
+  const [isInDevModalOpen, setIsInDevModalOpen] = useState(false)
   const [latestTrace, setLatestTrace] = useState(null)
   const [visitedNodes, setVisitedNodes] = useState([])
 
@@ -41,7 +41,7 @@ export default function AgentTerminalView({ _onNavigate }) {
 
     try {
       const res = await recruiterAgentService.queryGraph(query, currentPersona)
-      
+
       setLatestTrace(res.graphTrace)
       setVisitedNodes(res.retrievedNodes || [])
 
@@ -53,7 +53,8 @@ export default function AgentTerminalView({ _onNavigate }) {
           persona: currentPersona,
           nodesVisitedCount: res.visitedNodesCount,
           seedNodes: res.seedNodes,
-          isServerlessGCP: res.isServerlessGCP,
+          isServerless: res.isServerless,
+          isLiveGemini: res.isLiveGemini,
         }
       ])
     } catch (err) {
@@ -72,25 +73,25 @@ export default function AgentTerminalView({ _onNavigate }) {
 
   return (
     <div className="view-enter min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8">
-      
-      {/* In Development Top Alert Banner */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-amber-900 shadow-sm animate-fadeIn">
+
+      {/* Top Serverless Status Banner */}
+      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-950 shadow-sm animate-fadeIn">
         <div className="flex items-center gap-2.5">
           <span className="flex h-2.5 w-2.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
           </span>
           <div className="flex items-center gap-1.5 font-bold">
-            <Construction size={14} className="text-amber-600" />
-            <span>STATUS: IN DEVELOPMENT</span>
+            <Bot size={14} className="text-emerald-700" />
+            <span>GOOGLE ADK RECRUITER AGENT (VERCEL SERVERLESS ENGINE)</span>
           </div>
-          <span className="hidden sm:inline text-slate-600">— Recruiter Agent &amp; Graph RAG model tools are under active refinement.</span>
+          <span className="hidden sm:inline text-slate-600">— Native Tool-Calling &amp; Graph RAG Active.</span>
         </div>
         <button
           onClick={() => setIsInDevModalOpen(true)}
-          className="px-3 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-300/80 text-amber-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+          className="px-3 py-1 rounded-lg bg-emerald-200/70 hover:bg-emerald-300/80 text-emerald-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
         >
-          <span>View Dev Notice Banner</span>
+          <span>Architecture Specs</span>
         </button>
       </div>
 
@@ -98,13 +99,13 @@ export default function AgentTerminalView({ _onNavigate }) {
       <div className="text-center space-y-3 max-w-3xl mx-auto">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono shadow-sm">
           <Bot size={14} />
-          <span>GOOGLE AGENT DEVELOPMENT KIT (ADK) SERVERLESS RECRUITER ENGINE</span>
+          <span>GOOGLE AGENT DEVELOPMENT KIT (ADK) &amp; GENAI SDK ENGINE</span>
         </div>
         <h1 className="font-serif italic text-4xl sm:text-6xl text-slate-900 font-normal leading-tight">
           Autonomous Recruiter Agent
         </h1>
         <p className="font-sans text-xs sm:text-sm text-slate-600">
-          Multi-Persona Graph RAG agent deployed serverless on Google Cloud Run. Real-time entity graph traversal &amp; Job Description fit analyzer.
+          Multi-Persona Graph RAG agent with autonomous tool calling, multi-hop entity reasoning, and real-time Job Description fit analysis.
         </p>
       </div>
 
@@ -152,11 +153,12 @@ export default function AgentTerminalView({ _onNavigate }) {
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
         <span className="text-slate-500 font-bold">Suggested Recruiter Prompts:</span>
         {[
-          'How does CreatorsFlow handle OAuth race conditions?',
+          'Explain Policy Red-Teaming multi-agent architecture',
+          'How does CreatorsFlow handle OAuth concurrency & race conditions?',
           'What is his fine-tuned SPECTER2 retrieval accuracy?',
           'Explain ResMind dual vector space architecture',
-          'Evaluate for Senior Full-Stack AI Engineer role',
-          'Tell me about his GDG leadership & education',
+          'Evaluate for 0-to-1 AI Systems Architect role',
+          'Tell me about his GDG leadership & Agile & Metric incubator',
         ].map((prompt, i) => (
           <button
             key={i}
@@ -169,8 +171,8 @@ export default function AgentTerminalView({ _onNavigate }) {
       </div>
 
       {/* Terminal Agent Interface */}
-      <div className="glass-panel-light rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-white flex flex-col min-h-[500px]">
-        
+      <div className="glass-panel-light rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-white flex flex-col min-h-[520px]">
+
         {/* Terminal Title Bar */}
         <div className="bg-slate-900 px-5 py-3 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -178,14 +180,14 @@ export default function AgentTerminalView({ _onNavigate }) {
             <span className="w-3 h-3 rounded-full bg-yellow-500 inline-block" />
             <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
             <span className="ml-2 font-mono text-xs text-slate-300">
-              google_adk_recruiter_agent_v2.5.py
+              google_adk_recruiter_agent_v2.6.py
             </span>
           </div>
 
           <div className="flex items-center gap-3 text-xs font-mono text-slate-300">
             <span className="hidden sm:flex items-center gap-1 text-emerald-400 font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              GCP Serverless Cloud Run Operational
+              Serverless Google ADK Microservice Operational
             </span>
             <span>Persona: <strong className="text-white">{currentPersona}</strong></span>
           </div>
@@ -217,9 +219,15 @@ export default function AgentTerminalView({ _onNavigate }) {
                       Google ADK Agent ({log.persona || currentPersona} Persona)
                     </span>
                     <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                      {log.isServerlessGCP && (
-                        <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold">
-                          GCP Cloud Run
+                      {log.isLiveGemini && (
+                        <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold flex items-center gap-1">
+                          <CheckCircle2 size={11} />
+                          Live Gemini 2.5
+                        </span>
+                      )}
+                      {log.isServerless && (
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
+                          Serverless API
                         </span>
                       )}
                       {log.nodesVisitedCount > 0 && (
@@ -285,7 +293,7 @@ export default function AgentTerminalView({ _onNavigate }) {
           {isProcessing && (
             <div className="flex items-center gap-2 text-emerald-400 animate-pulse">
               <RefreshCw size={14} className="animate-spin" />
-              <span>Querying GCP Cloud Run Serverless &amp; Google ADK Engine...</span>
+              <span>Querying Google ADK &amp; Serverless Graph RAG Engine...</span>
             </div>
           )}
 
@@ -319,7 +327,7 @@ export default function AgentTerminalView({ _onNavigate }) {
         onClose={() => setIsJdModalOpen(false)}
       />
 
-      {/* In Development Popup Banner Modal */}
+      {/* In Development / Specs Modal */}
       <InDevelopmentModal
         isOpen={isInDevModalOpen}
         onClose={() => setIsInDevModalOpen(false)}

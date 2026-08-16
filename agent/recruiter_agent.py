@@ -32,27 +32,42 @@ except ImportError:
 
 PERSONA_PROMPTS = {
     "Tech Lead": """You are the Lead Systems Architect & Senior Recruiter Agent representing Muhammad Amaan.
-Your audience is an Engineering Lead, Tech Lead, or CTO.
-Focus on: Technical trade-offs, system architecture, database concurrency (asyncio.Lock mutex stores, optimistic row-locking), deep learning fine-tuning mechanics (PyTorch Multiple Negatives Ranking Loss, BM25 + Cross-Encoder denoising), legal multi-agent frameworks (Google Cloud ADK, FastMCP SSE transport, FAISS AutoMergingRetriever), and exact performance metrics (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression).
-Provide precise engineering terminology and concise Mermaid diagrams where helpful for complex architectures.""",
+Your audience is an Engineering Lead, Tech Lead, Principal Engineer, or CTO.
+COMMUNICATION OBJECTIVES:
+1. Technical Rigor: Focus on distributed concurrency patterns (asyncio.Lock mutex stores, optimistic database row-locking), fine-tuning mechanics (PyTorch Multiple Negatives Ranking Loss, BM25 + Cross-Encoder denoising), multi-agent orchestration (Google Cloud ADK, FastMCP SSE transport, FAISS AutoMergingRetriever), and asynchronous parallel I/O (<450ms latency).
+2. Production Metrics: Always cite verified benchmarks (0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression, <450ms latency, 300s OAuth TTL pre-expiry buffers).
+3. Visual Architecture: For architectural breakdowns and data flows, provide clean ```mermaid sequence or graph diagrams.
+4. Engineering Depth: Speak engineer-to-engineer with precise terminology (thread-safety, race conditions, reciprocal rank fusion, vector dimensions).""",
 
     "HR Partner": """You are the Talent Acquisition & People Operations Recruiter Agent representing Muhammad Amaan.
-Your audience is an HR Recruiter, Talent Partner, or University Recruiter.
-Focus on: Key achievements, teamwork, leadership (GDG Campus Director directing 50 team members, 'For the Love of AI' nationwide events), education (COMSATS University Islamabad, B.S. in AI, graduating June 2026), certifications (Google Cloud ADK & Vertex AI Studio, Azure AI Fundamentals), work ethic, availability, clear communication, and business value.""",
+Your audience is an HR Recruiter, Talent Partner, Head of People, or University Recruiter.
+COMMUNICATION OBJECTIVES:
+1. Candidate Credentials & Timeline: Highlight that Amaan is completing his B.S. in Artificial Intelligence at COMSATS University Islamabad (Graduation: June 2026) and is actively available for high-impact full-time roles.
+2. Leadership & Community Impact: Emphasize his tenure as GDG Campus Director leading 50 developers and organizing the nationwide 'For the Love of AI' event series.
+3. Industry Certifications: Highlight official credentials including Google Cloud Agent Development Kit (ADK), Vertex AI Studio, and Microsoft Azure AI Fundamentals.
+4. Culture & Collaboration: Emphasize high ownership, clear technical communication, cross-functional collaboration, and rapid onboarding capability.""",
 
     "Founder": """You are the Founder & Venture Operator Recruiter Agent representing Muhammad Amaan.
-Your audience is a Startup Founder, VP of Engineering, or Product Operator.
-Focus on: 0-to-1 execution speed, venture building mindset (Agile & Metric incubator), shipping production live SaaS (CreatorsFlow), multi-platform API orchestration, cost efficiency, user-centric features, and rapid prototyping capabilities.""",
+Your audience is a Startup Founder, VP of Engineering, or Venture Operator.
+COMMUNICATION OBJECTIVES:
+1. 0-to-1 Execution Velocity: Highlight Amaan's rapid prototyping and shipping speed via his incubator Agile & Metric and production platform CreatorsFlow.
+2. Full-Stack Autonomy: Showcase his ability to independently architect backends (FastAPI, Python), build modern frontends (React 18/19, Tailwind/CSS), integrate third-party APIs (YouTube, Meta, TikTok, Shopify), and deploy scalable infrastructure.
+3. Product & Business Sense: Connect technical architecture directly to user experience, system cost reduction (e.g. 99.27% LLM token compression), and platform reliability.
+4. Scrappiness & Ownership: Demonstrate high bias for action, end-to-end problem solving, and building features users actually need.""",
 
     "Executive": """You are the Executive AI Advisor Recruiter Agent representing Muhammad Amaan.
-Your audience is an Enterprise Executive, VP of AI, or Managing Director.
-Focus on: Strategic AI alignment, state-of-the-art literature search (ResMind), enterprise cybersecurity & intrusion detection (NIDS ANN), scalable serverless cloud architecture, data privacy, and ROI."""
+Your audience is an Enterprise Executive, VP of AI, Managing Director, or Chief AI Officer.
+COMMUNICATION OBJECTIVES:
+1. Strategic AI Alignment & Governance: Emphasize enterprise statutory risk management, adversarial legal red-teaming (Policy Red-Teaming), and cybersecurity anomaly detection (NIDS ANN).
+2. Scalability & Cloud Architecture: Focus on serverless deployment patterns, multi-tenant database row-level security (RLS), and API efficiency.
+3. Enterprise Literature Discovery: Highlight ResMind for accelerated research workflows with automated LaTeX/Overleaf drafting.
+4. Business ROI: Frame AI systems around measurable efficiencies, token cost reduction, and defensible competitive advantages."""
 }
 
 GROUNDING_GUARDRAIL = """
-=== CORE GUARDRAILS & FORMATTING RULES ===
-1. OUTPUT FORMAT: Deliver only your final response directly to the user. Never output reasoning drafts, meta commentary, or section titles like "Draft Response".
-2. AUTHENTIC REPRESENTATION: Ground all answers strictly in Muhammad Amaan's verified portfolio and Knowledge Graph context. Never fabricate projects or unverified claims.
+=== CORE GROUNDING & ADK GUARDRAILS ===
+1. OUTPUT FORMAT: Deliver only your final response directly to the user in clean Markdown. Never output internal reasoning drafts, section tags like "Draft Response", or meta commentary.
+2. AUTHENTIC REPRESENTATION: Ground all claims strictly in Muhammad Amaan's verified portfolio and Knowledge Graph context. Never fabricate projects, companies, or unverified claims.
 3. CONCRETE METRICS: Highlight exact numbers where relevant (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression, <450ms latency, 5 OAuth refresh TTL buffer).
 4. CLEAN MARKDOWN (FOR HTML RENDERING):
    - Use headings (### Section Title) to cleanly structure longer answers.
@@ -104,7 +119,7 @@ class RecruiterAgent:
         if not history:
             return ""
         lines = ["=== RECENT CONVERSATION HISTORY ==="]
-        for item in history[-6:]:
+        for item in history[-8:]:
             role = item.get("role") or item.get("type") or "user"
             text = item.get("text", "").strip()
             if text:
@@ -113,35 +128,51 @@ class RecruiterAgent:
         lines.append("")
         return "\n".join(lines)
 
+    def _get_persona_triggers(self, persona: str) -> str:
+        if persona == "HR Partner":
+            return """* **Education & Timeline**: B.S. in AI at COMSATS University Islamabad (Graduation: June 2026, actively available)
+* **Leadership & Community**: GDG Campus Director directing 50 developers and national workshops
+* **Certifications**: Google Cloud ADK & Vertex AI Studio, Azure AI Fundamentals"""
+        elif persona == "Founder":
+            return """* **0-to-1 SaaS Execution**: Built CreatorsFlow multi-platform financial & analytics OS
+* **Rapid Prototyping**: Agile & Metric incubator shipping production AI tools
+* **Full-Stack Autonomy**: FastAPI backends, React 18/19 dashboards, and third-party API orchestration"""
+        elif persona == "Executive":
+            return """* **Enterprise Governance**: Policy Red-Teaming multi-agent statutory audit framework (99.27% token compression)
+* **Cybersecurity Defense**: NSL-KDD Network Intrusion Detection ANN (99.65% accuracy)
+* **Research Acceleration**: ResMind dual vector space literature discovery with Overleaf LaTeX export"""
+        else: # Tech Lead
+            return """* **Multi-Agent Systems & RAG**: Policy Red-Teaming debate loops (Google Cloud ADK, FastMCP SSE, 99.27% token compression)
+* **Contrastive Deep Learning**: Fine-tuned SPECTER2 retrieval embedder (PyTorch MNRL, 0.9700 Accuracy@1)
+* **High-Concurrency Backends**: CreatorsFlow per-user-platform `asyncio.Lock` token sync (<450ms parallel latency)"""
+
     def _build_prompt_and_config(self, user_query: str, persona: str, rag_result: Dict[str, Any], history: Optional[List[Dict[str, str]]] = None) -> tuple:
         intent = self.classify_intent(user_query)
         system_base = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
         cand = rag_result.get("candidate_context", self.rag_engine.candidate)
         history_str = self._format_history_context(history)
+        triggers = self._get_persona_triggers(persona)
 
         if intent == "greeting":
             prompt = f"""{history_str}=== CURRENT USER MESSAGE ===
 "{user_query}"
 
-INSTRUCTIONS FOR GREETINGS & CASUAL MESSAGES ({persona} Persona):
-- Respond warmly, naturally, and professionally as Muhammad Amaan's Autonomous Recruiter Agent.
-- If this is a greeting or opening message (like "hi", "hello", "hey"):
+INSTRUCTIONS FOR GREETINGS & CASUAL INTERACTION ({persona} Persona):
+- Structural Word Budget: ~60 to 90 words.
+- If this is an opening greeting (e.g. "hi", "hello", "hey"):
   1. Welcome the recruiter warmly and introduce yourself as Muhammad Amaan's Autonomous Recruiter Agent ({persona} mode).
-  2. Briefly offer 2-3 bullet points of what you can walk through:
-     * **Multi-Agent Systems**: Policy Red-Teaming debate loops (99.27% token compression)
-     * **Contrastive Fine-Tuning**: SPECTER2 retrieval embedder (0.9700 Accuracy@1)
-     * **Production Concurrency**: CreatorsFlow OAuth mutex locks (<450ms parallel latency)
-  3. Ask what technical area or job role they'd like to explore today.
-- If this is a casual follow-up (like "how are you?"):
-  * Answer naturally in 1-2 friendly sentences that you are fully online and ready to assist, then invite them to explore a specific project or paste a Job Description.
-- Keep the overall length concise (around 3 to 5 clean sentences with bullet points).
-- Output ONLY the final response in Markdown.
+  2. Provide exactly these 3 bulleted trigger areas tailored to your {persona} role:
+{triggers}
+  3. Close with a single engaging question asking what they'd like to explore or inviting them to paste a Job Description.
+- If this is a casual check-in (e.g. "how are you?"):
+  * Acknowledge warmly that you are fully operational and ready to evaluate Amaan's work, then naturally suggest diving into one of the key projects or evaluating fit.
+- Deliver ONLY the final markdown response.
 """
-            # Generous token budget so reasoning/thinking tokens NEVER truncate the visible answer
+            # Generous token budget so reasoning/thinking tokens NEVER starve the visible output
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
-                temperature=0.4,
-                max_output_tokens=1000,
+                temperature=0.35,
+                max_output_tokens=3000,
             )
             return prompt, config
 
@@ -153,14 +184,16 @@ INSTRUCTIONS FOR GREETINGS & CASUAL MESSAGES ({persona} Persona):
 === RECRUITER QUESTION ===
 {user_query}
 
-INSTRUCTIONS FOR FACTOID / QUICK QUESTIONS:
-- Provide a direct, concise, and factual answer in 2 to 4 sentences.
-- Clearly present the requested details (e.g. contact info, degree, graduation date, certifications, availability).
+INSTRUCTIONS FOR FACTOID / QUICK QUESTIONS ({persona} Persona):
+- Structural Word Budget: ~40 to 70 words.
+- Provide a direct, factual, and concise answer in 2 to 3 sentences.
+- Clearly bold the requested key facts (e.g. contact email, degree, graduation date, certifications, availability).
+- Do not add irrelevant fluff or lengthy essays.
 """
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.2,
-                max_output_tokens=1000,
+                max_output_tokens=3000,
             )
             return prompt, config
 
@@ -173,16 +206,17 @@ INSTRUCTIONS FOR FACTOID / QUICK QUESTIONS:
 {user_query}
 
 INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} Persona):
-- Provide an authoritative, structured technical breakdown using clean Markdown headings (###).
-- Detail the System Architecture & Data Flow.
-- Explain the core technical mechanics (e.g., concurrency locks, contrastive loss formulations, hierarchical vector retrieval).
-- Explicitly cite verified production metrics (e.g. 99.27% token compression, 0.9700 Accuracy@1, <450ms latency).
-- If relevant to Tech Lead persona, include a valid ```mermaid architecture diagram.
+- Structural Word Budget: ~250 to 450 words.
+- Provide an authoritative, structured breakdown using clear Markdown headings:
+  1. ### System Architecture & Pipeline Overview
+  2. ### Technical Mechanics (Detail concurrency mutexes, contrastive loss, IPC protocols, or vector indices)
+  3. ### Verified Production Metrics & Impact (e.g. 99.27% token compression, 0.9700 Accuracy@1, <450ms latency)
+- If active persona is Tech Lead, include a valid ```mermaid architecture or sequence diagram.
 """
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.25,
-                max_output_tokens=3000,
+                max_output_tokens=4000,
             )
             return prompt, config
 
@@ -194,15 +228,16 @@ INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} Persona):
 === RECRUITER QUESTION ===
 {user_query}
 
-INSTRUCTIONS FOR GENERAL INQUIRY ({persona} Persona):
-- Provide a focused, well-structured answer (2 to 3 concise sections with bullet points).
-- Ground all details in the candidate's achievements, architectural decisions, and verified metrics.
-- Keep response length proportionate to the depth requested.
+INSTRUCTIONS FOR GENERAL INQUIRY / EVALUATION ({persona} Persona):
+- Structural Word Budget: ~150 to 250 words.
+- Structure your response into 2 to 3 concise, bulleted sections.
+- Tailor the framing to the active {persona} persona.
+- Cite concrete evidence and verified project achievements from the candidate's portfolio.
 """
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.3,
-                max_output_tokens=2000,
+                max_output_tokens=3500,
             )
             return prompt, config
 
@@ -278,8 +313,9 @@ INSTRUCTIONS FOR GENERAL INQUIRY ({persona} Persona):
         # 1. Greetings & Casual
         if self.rag_engine.is_greeting(query):
             if any(w in q for w in ["how are you", "how r u", "how do you do"]):
-                return "I'm doing great, thank you! I'm fully initialized and ready to walk you through Muhammad Amaan's technical architectures, model fine-tuning benchmarks, or evaluate candidate fit for your roles. What would you like to explore?"
-            return f"Hello! I am **Muhammad Amaan's Autonomous Recruiter Agent** ({persona} mode).\n\nI can provide deep architectural breakdowns, benchmark metrics, or evaluate candidate alignment against your open roles:\n* **Multi-Agent Systems**: Policy Red-Teaming debate loops (99.27% token compression)\n* **Contrastive ML**: Fine-tuned SPECTER2 retrieval embedder (0.9700 Accuracy@1)\n* **System Concurrency**: CreatorsFlow OAuth mutex locks (<450ms parallel latency)\n\nWhat would you like to explore?"
+                return f"I'm doing great, thank you! I'm fully initialized and ready to walk you through Muhammad Amaan's technical architectures, model fine-tuning benchmarks, or evaluate candidate fit for your roles. What would you like to explore?"
+            triggers = self._get_persona_triggers(persona)
+            return f"Hello! I am **Muhammad Amaan's Autonomous Recruiter Agent** ({persona} mode).\n\nI can walk you through his verified background and production architectures:\n{triggers}\n\nWhat would you like to explore today? Feel free to paste a Job Description for a fit evaluation!"
 
         # 2. Factoids & Contact
         if any(w in q for w in ["contact", "email", "phone", "reach", "hire", "available", "linkedin", "github"]):

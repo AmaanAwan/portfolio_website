@@ -32,6 +32,7 @@ agent = RecruiterAgent()
 class ChatRequest(BaseModel):
     query: str
     persona: Optional[str] = "Tech Lead"
+    history: Optional[list] = []
 
 class JdFitRequest(BaseModel):
     jd_text: str
@@ -54,7 +55,11 @@ def chat_endpoint(request: ChatRequest):
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
 
-    response = agent.generate_response(request.query, persona=request.persona)
+    response = agent.generate_response(
+        request.query,
+        persona=request.persona,
+        history=request.history
+    )
     return response
 
 @app.post("/api/chat/stream")
@@ -63,7 +68,11 @@ def chat_stream_endpoint(request: ChatRequest):
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
 
     def event_stream():
-        for chunk in agent.generate_response_stream(request.query, persona=request.persona):
+        for chunk in agent.generate_response_stream(
+            request.query,
+            persona=request.persona,
+            history=request.history
+        ):
             yield f"data: {chunk}\n\n"
         yield "data: [DONE]\n\n"
 

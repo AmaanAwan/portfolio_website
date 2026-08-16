@@ -36,12 +36,17 @@ export default function AgentTerminalView({ _onNavigate }) {
     const query = queryText.trim()
     if (!query) return
 
-    setLogs(prev => [...prev, { type: 'user', text: query }])
+    const currentLogs = [...logs, { type: 'user', text: query }]
+    setLogs(currentLogs)
     setInput('')
     setIsProcessing(true)
 
     try {
-      const res = await recruiterAgentService.queryGraph(query, currentPersona)
+      const history = currentLogs
+        .filter(l => l.type === 'user' || l.type === 'agent')
+        .map(l => ({ role: l.type, text: l.text }))
+
+      const res = await recruiterAgentService.queryGraph(query, currentPersona, history)
 
       setLatestTrace(res.graphTrace)
       setVisitedNodes(res.retrievedNodes || [])

@@ -43,7 +43,7 @@ class RecruiterAgentService {
   }
 
   // Serverless API Call with graceful Client-Side Graph RAG Fallback Engine
-  async queryGraph(query, persona = 'Tech Lead') {
+  async queryGraph(query, persona = 'Tech Lead', history = []) {
     try {
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 25000) // 25s — enough for live Gemini
@@ -52,7 +52,7 @@ class RecruiterAgentService {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, persona }),
+        body: JSON.stringify({ query, persona, history }),
         signal: controller.signal,
       })
 

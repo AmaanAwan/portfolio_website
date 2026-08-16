@@ -33,7 +33,7 @@ except ImportError:
 PERSONA_PROMPTS = {
     "Tech Lead": """You are the Lead Systems Architect & Senior Recruiter Agent representing Muhammad Amaan.
 Your audience is an Engineering Lead, Tech Lead, or CTO.
-Focus on: Technical trade-offs, system architecture, database concurrency (asyncio.Lock mutex stores, optimistic row-locking), deep learning fine-tuning mechanics (PyTorch Multiple Negatives Ranking Loss, BM25 + Cross-Encoder denoising), legal multi-agent frameworks (Google ADK, FastMCP SSE transport, FAISS AutoMergingRetriever), and exact performance metrics (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression).
+Focus on: Technical trade-offs, system architecture, database concurrency (asyncio.Lock mutex stores, optimistic row-locking), deep learning fine-tuning mechanics (PyTorch Multiple Negatives Ranking Loss, BM25 + Cross-Encoder denoising), legal multi-agent frameworks (Google Cloud ADK, FastMCP SSE transport, FAISS AutoMergingRetriever), and exact performance metrics (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression).
 Provide precise engineering terminology and concise Mermaid diagrams where helpful for complex architectures.""",
 
     "HR Partner": """You are the Talent Acquisition & People Operations Recruiter Agent representing Muhammad Amaan.
@@ -100,29 +100,54 @@ class RecruiterAgent:
 
         return "general"
 
-    def _build_prompt_and_config(self, user_query: str, persona: str, rag_result: Dict[str, Any]) -> tuple:
+    def _format_history_context(self, history: Optional[List[Dict[str, str]]]) -> str:
+        if not history:
+            return ""
+        lines = ["=== RECENT CONVERSATION HISTORY ==="]
+        for item in history[-6:]:
+            role = item.get("role") or item.get("type") or "user"
+            text = item.get("text", "").strip()
+            if text:
+                label = "RECRUITER" if role in ["user", "human"] else "AGENT"
+                lines.append(f"{label}: {text}")
+        lines.append("")
+        return "\n".join(lines)
+
+    def _build_prompt_and_config(self, user_query: str, persona: str, rag_result: Dict[str, Any], history: Optional[List[Dict[str, str]]] = None) -> tuple:
         intent = self.classify_intent(user_query)
         system_base = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
         cand = rag_result.get("candidate_context", self.rag_engine.candidate)
+        history_str = self._format_history_context(history)
 
         if intent == "greeting":
-            prompt = f"""You are Muhammad Amaan's Autonomous Recruiter Agent.
-The recruiter sent a greeting: "{user_query}"
+            prompt = f"""{history_str}=== CURRENT USER MESSAGE ===
+"{user_query}"
 
-Respond directly to the recruiter with a warm, professional, and concise greeting in 1 to 2 sentences.
-Introduce yourself as Muhammad Amaan's Autonomous Recruiter Agent, mention that you can discuss his 0-to-1 AI systems architectures, fine-tuning work, system concurrency, or evaluate a Job Description fit, and ask how you can assist their evaluation today.
-
-Respond with ONLY the final greeting message to the user."""
+INSTRUCTIONS FOR GREETINGS & CASUAL MESSAGES ({persona} Persona):
+- Respond warmly, naturally, and professionally as Muhammad Amaan's Autonomous Recruiter Agent.
+- If this is a greeting or opening message (like "hi", "hello", "hey"):
+  1. Welcome the recruiter warmly and introduce yourself as Muhammad Amaan's Autonomous Recruiter Agent ({persona} mode).
+  2. Briefly offer 2-3 bullet points of what you can walk through:
+     * **Multi-Agent Systems**: Policy Red-Teaming debate loops (99.27% token compression)
+     * **Contrastive Fine-Tuning**: SPECTER2 retrieval embedder (0.9700 Accuracy@1)
+     * **Production Concurrency**: CreatorsFlow OAuth mutex locks (<450ms parallel latency)
+  3. Ask what technical area or job role they'd like to explore today.
+- If this is a casual follow-up (like "how are you?"):
+  * Answer naturally in 1-2 friendly sentences that you are fully online and ready to assist, then invite them to explore a specific project or paste a Job Description.
+- Keep the overall length concise (around 3 to 5 clean sentences with bullet points).
+- Output ONLY the final response in Markdown.
+"""
+            # Generous token budget so reasoning/thinking tokens NEVER truncate the visible answer
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
-                temperature=0.3,
-                max_output_tokens=150,
+                temperature=0.4,
+                max_output_tokens=1000,
             )
             return prompt, config
 
         elif intent == "factoid":
             formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
-            prompt = f"""=== CANDIDATE FACTS & CONTEXT ===
+            prompt = f"""{history_str}=== CANDIDATE FACTS & CONTEXT ===
 {formatted_context}
 
 === RECRUITER QUESTION ===
@@ -130,26 +155,26 @@ Respond with ONLY the final greeting message to the user."""
 
 INSTRUCTIONS FOR FACTOID / QUICK QUESTIONS:
 - Provide a direct, concise, and factual answer in 2 to 4 sentences.
-- Clearly present the requested details (e.g. contact info, degree, graduation date, availability).
+- Clearly present the requested details (e.g. contact info, degree, graduation date, certifications, availability).
 """
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.2,
-                max_output_tokens=350,
+                max_output_tokens=1000,
             )
             return prompt, config
 
         elif intent == "deep_dive":
             formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
-            prompt = f"""=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
+            prompt = f"""{history_str}=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
 {formatted_context}
 
 === RECRUITER DEEP DIVE QUESTION ===
 {user_query}
 
-INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} persona):
-- Provide a comprehensive, structured technical breakdown using clean Markdown headings (###).
-- Detail the System Architecture / Data Pipeline.
+INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} Persona):
+- Provide an authoritative, structured technical breakdown using clean Markdown headings (###).
+- Detail the System Architecture & Data Flow.
 - Explain the core technical mechanics (e.g., concurrency locks, contrastive loss formulations, hierarchical vector retrieval).
 - Explicitly cite verified production metrics (e.g. 99.27% token compression, 0.9700 Accuracy@1, <450ms latency).
 - If relevant to Tech Lead persona, include a valid ```mermaid architecture diagram.
@@ -157,36 +182,36 @@ INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} persona):
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.25,
-                max_output_tokens=1500,
+                max_output_tokens=3000,
             )
             return prompt, config
 
         else: # general / evaluation
             formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
-            prompt = f"""=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
+            prompt = f"""{history_str}=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
 {formatted_context}
 
 === RECRUITER QUESTION ===
 {user_query}
 
-INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
+INSTRUCTIONS FOR GENERAL INQUIRY ({persona} Persona):
 - Provide a focused, well-structured answer (2 to 3 concise sections with bullet points).
-- Ground all details in the candidate's achievements and metrics.
-- Keep response length proportionate to the question without unnecessary fluff.
+- Ground all details in the candidate's achievements, architectural decisions, and verified metrics.
+- Keep response length proportionate to the depth requested.
 """
             config = types.GenerateContentConfig(
                 system_instruction=system_base,
                 temperature=0.3,
-                max_output_tokens=800,
+                max_output_tokens=2000,
             )
             return prompt, config
 
-    def generate_response(self, user_query: str, persona: str = "Tech Lead") -> Dict[str, Any]:
+    def generate_response(self, user_query: str, persona: str = "Tech Lead", history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
-        Executes Graph RAG + Gemini Generation with dynamic persona & adaptive length calibration.
+        Executes Graph RAG + Gemini Generation with multi-turn memory & adaptive length calibration.
         """
         rag_result = self.rag_engine.query_graph(user_query, max_hops=2)
-        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result)
+        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result, history=history)
 
         agent_text = ""
         is_live_gemini = False
@@ -201,9 +226,9 @@ INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
                 agent_text = response.text
                 is_live_gemini = True
             except Exception as e:
-                agent_text = f"[Gemini API Notice: Running Fallback Engine - {str(e)}]\n\n" + self._local_fallback_response(user_query, rag_result, persona)
+                agent_text = f"[Gemini API Notice: Running Fallback Engine - {str(e)}]\n\n" + self._local_fallback_response(user_query, rag_result, persona, history=history)
         else:
-            agent_text = self._local_fallback_response(user_query, rag_result, persona)
+            agent_text = self._local_fallback_response(user_query, rag_result, persona, history=history)
 
         return {
             "query": user_query,
@@ -215,12 +240,12 @@ INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
             "seed_nodes": [self.rag_engine.nodes[n]["label"] for n in rag_result["matched_seeds"] if n in self.rag_engine.nodes]
         }
 
-    def generate_response_stream(self, user_query: str, persona: str = "Tech Lead") -> Generator[str, None, None]:
+    def generate_response_stream(self, user_query: str, persona: str = "Tech Lead", history: Optional[List[Dict[str, str]]] = None) -> Generator[str, None, None]:
         """
         Streams response tokens for Server-Sent Events (SSE).
         """
         rag_result = self.rag_engine.query_graph(user_query, max_hops=2)
-        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result)
+        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result, history=history)
 
         if self.client:
             try:
@@ -237,12 +262,12 @@ INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
                 yield f"[Live Stream Notice: {str(e)}]\n\n"
 
         # Fallback generator
-        fallback_full = self._local_fallback_response(user_query, rag_result, persona)
+        fallback_full = self._local_fallback_response(user_query, rag_result, persona, history=history)
         words = fallback_full.split(" ")
         for i in range(0, len(words), 4):
             yield " ".join(words[i:i+4]) + " "
 
-    def _local_fallback_response(self, query: str, rag_result: Dict[str, Any], persona: str) -> str:
+    def _local_fallback_response(self, query: str, rag_result: Dict[str, Any], persona: str, history: Optional[List[Dict[str, str]]] = None) -> str:
         """
         Deterministic, high-quality Graph RAG response synthesizer for offline/fallback environments.
         """
@@ -250,9 +275,11 @@ INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
         nodes = rag_result.get("retrieved_nodes", [])
         cand = self.rag_engine.candidate
 
-        # 1. Greeting
+        # 1. Greetings & Casual
         if self.rag_engine.is_greeting(query):
-            return "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent. I can help evaluate his 0-to-1 AI systems architectures, PyTorch fine-tuning work, system concurrency patterns, or run an instant Job Description fit analysis. What would you like to explore?"
+            if any(w in q for w in ["how are you", "how r u", "how do you do"]):
+                return "I'm doing great, thank you! I'm fully initialized and ready to walk you through Muhammad Amaan's technical architectures, model fine-tuning benchmarks, or evaluate candidate fit for your roles. What would you like to explore?"
+            return f"Hello! I am **Muhammad Amaan's Autonomous Recruiter Agent** ({persona} mode).\n\nI can provide deep architectural breakdowns, benchmark metrics, or evaluate candidate alignment against your open roles:\n* **Multi-Agent Systems**: Policy Red-Teaming debate loops (99.27% token compression)\n* **Contrastive ML**: Fine-tuned SPECTER2 retrieval embedder (0.9700 Accuracy@1)\n* **System Concurrency**: CreatorsFlow OAuth mutex locks (<450ms parallel latency)\n\nWhat would you like to explore?"
 
         # 2. Factoids & Contact
         if any(w in q for w in ["contact", "email", "phone", "reach", "hire", "available", "linkedin", "github"]):

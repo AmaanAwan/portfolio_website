@@ -5,7 +5,8 @@ import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
 import JdFitAnalyzerModal from '../components/JdFitAnalyzerModal.jsx'
 import InDevelopmentModal from '../components/InDevelopmentModal.jsx'
-import MermaidDiagram from '../components/MermaidDiagram.jsx'
+import MarkdownRenderer from '../components/MarkdownRenderer.jsx'
+
 
 const INITIAL_LOGS = [
   { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) & GenAI Engine [v2.6.0]...' },
@@ -236,36 +237,10 @@ export default function AgentTerminalView({ _onNavigate }) {
                     </div>
                   </div>
 
-                  {(() => {
-                    const mermaidMatch = log.text.match(/```mermaid([\s\S]*?)```/)
-                    if (mermaidMatch) {
-                      const textBefore = log.text.split(/```mermaid[\s\S]*?```/)[0]
-                      const textAfter = log.text.split(/```mermaid[\s\S]*?```/)[1]
-                      const chartCode = mermaidMatch[1].trim()
-
-                      return (
-                        <div className="space-y-3">
-                          {textBefore && (
-                            <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
-                              {textBefore}
-                            </p>
-                          )}
-                          <MermaidDiagram chart={chartCode} id={`agent-mermaid-${index}`} />
-                          {textAfter && (
-                            <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
-                              {textAfter}
-                            </p>
-                          )}
-                        </div>
-                      )
-                    }
-
-                    return (
-                      <p className="whitespace-pre-wrap font-sans text-sm text-slate-200 leading-relaxed">
-                        {log.text}
-                      </p>
-                    )
-                  })()}
+                  <MarkdownRenderer
+                    content={log.text}
+                    id={`agent-log-${index}`}
+                  />
                 </div>
               )}
             </div>

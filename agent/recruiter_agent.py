@@ -1,4 +1,5 @@
 import os
+import re
 import json
 from typing import Dict, Any, Generator, Optional, List
 from dotenv import load_dotenv
@@ -33,7 +34,7 @@ PERSONA_PROMPTS = {
     "Tech Lead": """You are the Lead Systems Architect & Senior Recruiter Agent representing Muhammad Amaan.
 Your audience is an Engineering Lead, Tech Lead, or CTO.
 Focus on: Technical trade-offs, system architecture, database concurrency (asyncio.Lock mutex stores, optimistic row-locking), deep learning fine-tuning mechanics (PyTorch Multiple Negatives Ranking Loss, BM25 + Cross-Encoder denoising), legal multi-agent frameworks (Google ADK, FastMCP SSE transport, FAISS AutoMergingRetriever), and exact performance metrics (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression).
-Provide precise engineering terminology and concise Mermaid diagrams where helpful.""",
+Provide precise engineering terminology and concise Mermaid diagrams where helpful for complex architectures.""",
 
     "HR Partner": """You are the Talent Acquisition & People Operations Recruiter Agent representing Muhammad Amaan.
 Your audience is an HR Recruiter, Talent Partner, or University Recruiter.
@@ -49,12 +50,16 @@ Focus on: Strategic AI alignment, state-of-the-art literature search (ResMind), 
 }
 
 GROUNDING_GUARDRAIL = """
-=== INSTRUCTIONS & GUARDRAILS ===
-1. You represent Muhammad Amaan authentically. Always speak proudly and accurately of his achievements.
-2. Ground all answers strictly in the provided Knowledge Graph context and tool outputs. Do not fabricate projects or metrics.
-3. Highlight concrete metrics (0.9700 Accuracy@1, 99.65% accuracy, 99.27% token compression, <450ms latency, etc.).
-4. If a question is outside Amaan's knowledge graph, politely redirect to his core areas: 0-to-1 AI systems, Agentic RAG, model fine-tuning, and full-stack SaaS engineering.
-5. Format your output in clean, readable Markdown. When illustrating multi-agent or system workflows for Tech Leads, use ```mermaid blocks.
+=== CORE GUARDRAILS & FORMATTING RULES ===
+1. OUTPUT FORMAT: Deliver only your final response directly to the user. Never output reasoning drafts, meta commentary, or section titles like "Draft Response".
+2. AUTHENTIC REPRESENTATION: Ground all answers strictly in Muhammad Amaan's verified portfolio and Knowledge Graph context. Never fabricate projects or unverified claims.
+3. CONCRETE METRICS: Highlight exact numbers where relevant (e.g., 0.9700 Accuracy@1, 99.65% NIDS accuracy, 99.27% token compression, <450ms latency, 5 OAuth refresh TTL buffer).
+4. CLEAN MARKDOWN (FOR HTML RENDERING):
+   - Use headings (### Section Title) to cleanly structure longer answers.
+   - Use bold (**technology/metric**) for key highlights.
+   - Use bullet points (`•` or `-`) for easy scanning.
+   - Use inline code (`asyncio.Lock`, `text-embedding-004`, `FastMCP`) for functions, modules, and parameters.
+   - When providing system architectures for Tech Lead persona, use clean ```mermaid blocks.
 """
 
 class RecruiterAgent:
@@ -79,38 +84,119 @@ class RecruiterAgent:
             print("[RecruiterAgent] [WARN] Running in LOCAL FALLBACK mode (no API key or genai unavailable)")
             self.client = None
 
-    def generate_response(self, user_query: str, persona: str = "Tech Lead") -> Dict[str, Any]:
+    def classify_intent(self, query: str) -> str:
         """
-        Executes Graph RAG + Gemini Generation with dynamic persona adaptation.
+        Classifies query into: 'greeting', 'factoid', 'deep_dive', or 'general'.
         """
-        rag_result = self.rag_engine.query_graph(user_query, max_hops=2)
-        formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
-        system_instruction = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
+        if self.rag_engine.is_greeting(query):
+            return "greeting"
 
-        prompt = f"""
-=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
+        q_lower = query.lower()
+        if any(w in q_lower for w in ["email", "contact", "phone", "linkedin", "github", "degree", "education", "gpa", "graduate", "graduation", "available", "location", "certifications", "cert"]):
+            return "factoid"
+
+        if any(w in q_lower for w in ["architecture", "explain", "how does", "deep dive", "concurrency", "mutex", "lock", "loss", "mnrl", "fine-tune", "finetuning", "pipeline", "benchmark", "accuracy", "trade-off", "fastmcp", "rag", "vector", "hierarchical"]):
+            return "deep_dive"
+
+        return "general"
+
+    def _build_prompt_and_config(self, user_query: str, persona: str, rag_result: Dict[str, Any]) -> tuple:
+        intent = self.classify_intent(user_query)
+        system_base = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
+        cand = rag_result.get("candidate_context", self.rag_engine.candidate)
+
+        if intent == "greeting":
+            prompt = f"""You are Muhammad Amaan's Autonomous Recruiter Agent.
+The recruiter sent a greeting: "{user_query}"
+
+Respond directly to the recruiter with a warm, professional, and concise greeting in 1 to 2 sentences.
+Introduce yourself as Muhammad Amaan's Autonomous Recruiter Agent, mention that you can discuss his 0-to-1 AI systems architectures, fine-tuning work, system concurrency, or evaluate a Job Description fit, and ask how you can assist their evaluation today.
+
+Respond with ONLY the final greeting message to the user."""
+            config = types.GenerateContentConfig(
+                system_instruction=system_base,
+                temperature=0.3,
+                max_output_tokens=150,
+            )
+            return prompt, config
+
+        elif intent == "factoid":
+            formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
+            prompt = f"""=== CANDIDATE FACTS & CONTEXT ===
 {formatted_context}
 
 === RECRUITER QUESTION ===
 {user_query}
 
-Answer the question thoroughly for your audience ({persona} persona).
+INSTRUCTIONS FOR FACTOID / QUICK QUESTIONS:
+- Provide a direct, concise, and factual answer in 2 to 4 sentences.
+- Clearly present the requested details (e.g. contact info, degree, graduation date, availability).
 """
+            config = types.GenerateContentConfig(
+                system_instruction=system_base,
+                temperature=0.2,
+                max_output_tokens=350,
+            )
+            return prompt, config
+
+        elif intent == "deep_dive":
+            formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
+            prompt = f"""=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
+{formatted_context}
+
+=== RECRUITER DEEP DIVE QUESTION ===
+{user_query}
+
+INSTRUCTIONS FOR DEEP TECHNICAL INQUIRIES ({persona} persona):
+- Provide a comprehensive, structured technical breakdown using clean Markdown headings (###).
+- Detail the System Architecture / Data Pipeline.
+- Explain the core technical mechanics (e.g., concurrency locks, contrastive loss formulations, hierarchical vector retrieval).
+- Explicitly cite verified production metrics (e.g. 99.27% token compression, 0.9700 Accuracy@1, <450ms latency).
+- If relevant to Tech Lead persona, include a valid ```mermaid architecture diagram.
+"""
+            config = types.GenerateContentConfig(
+                system_instruction=system_base,
+                temperature=0.25,
+                max_output_tokens=1500,
+            )
+            return prompt, config
+
+        else: # general / evaluation
+            formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
+            prompt = f"""=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
+{formatted_context}
+
+=== RECRUITER QUESTION ===
+{user_query}
+
+INSTRUCTIONS FOR GENERAL INQUIRY ({persona} persona):
+- Provide a focused, well-structured answer (2 to 3 concise sections with bullet points).
+- Ground all details in the candidate's achievements and metrics.
+- Keep response length proportionate to the question without unnecessary fluff.
+"""
+            config = types.GenerateContentConfig(
+                system_instruction=system_base,
+                temperature=0.3,
+                max_output_tokens=800,
+            )
+            return prompt, config
+
+    def generate_response(self, user_query: str, persona: str = "Tech Lead") -> Dict[str, Any]:
+        """
+        Executes Graph RAG + Gemini Generation with dynamic persona & adaptive length calibration.
+        """
+        rag_result = self.rag_engine.query_graph(user_query, max_hops=2)
+        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result)
 
         agent_text = ""
         is_live_gemini = False
 
         if self.client:
             try:
-                # Call Gemini model with structured persona instructions and temperature
                 response = self.client.models.generate_content(
                     model=self.default_model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        temperature=0.3,
-                        max_output_tokens=1500,
-                    )
+                    config=config,
                 )
                 agent_text = response.text
                 is_live_gemini = True
@@ -134,29 +220,14 @@ Answer the question thoroughly for your audience ({persona} persona).
         Streams response tokens for Server-Sent Events (SSE).
         """
         rag_result = self.rag_engine.query_graph(user_query, max_hops=2)
-        formatted_context = self.rag_engine.format_context_for_prompt(rag_result, persona=persona)
-        system_instruction = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
-
-        prompt = f"""
-=== RETRIEVED KNOWLEDGE GRAPH CONTEXT ===
-{formatted_context}
-
-=== RECRUITER QUESTION ===
-{user_query}
-
-Answer the question thoroughly for your audience ({persona} persona).
-"""
+        prompt, config = self._build_prompt_and_config(user_query, persona, rag_result)
 
         if self.client:
             try:
                 response_stream = self.client.models.generate_content_stream(
                     model=self.default_model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        temperature=0.3,
-                        max_output_tokens=1500,
-                    )
+                    config=config,
                 )
                 for chunk in response_stream:
                     if chunk.text:
@@ -175,15 +246,30 @@ Answer the question thoroughly for your audience ({persona} persona).
         """
         Deterministic, high-quality Graph RAG response synthesizer for offline/fallback environments.
         """
-        q = query.lower()
+        q = query.lower().strip()
         nodes = rag_result.get("retrieved_nodes", [])
+        cand = self.rag_engine.candidate
 
+        # 1. Greeting
+        if self.rag_engine.is_greeting(query):
+            return "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent. I can help evaluate his 0-to-1 AI systems architectures, PyTorch fine-tuning work, system concurrency patterns, or run an instant Job Description fit analysis. What would you like to explore?"
+
+        # 2. Factoids & Contact
+        if any(w in q for w in ["contact", "email", "phone", "reach", "hire", "available", "linkedin", "github"]):
+            return f"Muhammad Amaan is available for high-impact **AI Systems Architect**, **Lead AI Engineer**, and **Full-Stack AI** roles.\n\n• **Email**: [{cand.get('email', 'amaanawan25@gmail.com')}](mailto:{cand.get('email', 'amaanawan25@gmail.com')})\n• **LinkedIn**: [linkedin.com/in/amaan-ai]({cand.get('linkedin')})\n• **GitHub**: [github.com/AmaanAwan]({cand.get('github')})\n• **Location / Status**: {cand.get('location')} ({cand.get('availability')})"
+
+        if any(w in q for w in ["education", "degree", "university", "comsats", "cert", "graduate", "graduation"]):
+            edu = cand.get("education", {})
+            certs = ", ".join(edu.get("certifications", []))
+            return f"Amaan is completing his **{edu.get('degree', 'B.S. in Artificial Intelligence')}** at **{edu.get('institution', 'COMSATS University Islamabad')}** (Graduation: **{edu.get('graduation', 'June 2026')}**).\n\nHe holds official industry certifications in **{certs}**."
+
+        # 3. Deep Dives
         if any(w in q for w in ["policy", "red team", "red-team", "bylaw", "fastmcp", "debate", "legal"]):
             if persona == "Tech Lead":
-                return """[TECH LEAD ARCHITECTURE SPECIFICATION]: Automated Policy Red-Teaming System
+                return """### Automated Policy Red-Teaming System
 
-• System Architecture: Multi-Agent Adversarial Debate loop (Attacker vs Defender vs Judge) stress-testing statutory documents and municipal bylaws.
-• Data Pipeline: Statutory PDFs ──► LlamaCloud Agentic OCR ──► HierarchicalNodeParser (2048/512/128 tokens) ──► FAISS Vector DB ──► FastMCP SSE HTTP Bridge (:8090) ──► Google ADK Multi-Agent Orchestrator.
+• **System Architecture**: Multi-Agent Adversarial Debate loop (*AttackerAgent vs DefenderAgent vs Senior JudgeAgent*) stress-testing municipal bylaws.
+• **Data Pipeline**: Statutory PDFs ──► LlamaCloud Agentic OCR ──► HierarchicalNodeParser (2048/512/128 tokens) ──► FAISS Vector DB ──► FastMCP SSE HTTP Bridge (:8090) ──► Google Cloud ADK Multi-Agent Orchestrator.
 
 ```mermaid
 graph TD
@@ -197,66 +283,54 @@ graph TD
     H --> I[Senior JudgeAgent: Grounded Audit Report]
 ```
 
-Key Architectural Metrics:
-- 99.27% Token Compression: Reduced 73,728 raw tokens to ~540 tokens across 3 turns via TurnSummarizerAgent, preventing LLM attention decay.
-- 0 IPC Deadlocks: Upgraded FastMCP from blocking stdio to async Server-Sent Events (SSE) HTTP transport.
-- 100% Statutory Provenance: Typed regex AST parser extracting § statutory clauses and page citations."""
+**Key Architectural Metrics**:
+* **99.27% Token Compression**: Reduced 73,728 raw tokens to ~540 tokens across 3 debate turns via `TurnSummarizerAgent`.
+* **0 IPC Deadlocks**: Migrated FastMCP from blocking stdio to async Server-Sent Events (SSE) HTTP transport.
+* **100% Statutory Provenance**: Typed regex AST parser extracting § clauses and exact page citations."""
             else:
-                return "Muhammad Amaan engineered an Automated Policy Red-Teaming System using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE transport. It stress-tests municipal bylaws through an adversarial debate loop (Attacker vs Defender vs Judge) and hierarchical RAG (2048->512->128 tokens), reducing context window expansion by 99.27% while guaranteeing 100% statutory provenance."
+                return "Muhammad Amaan engineered an **Automated Policy Red-Teaming System** using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE transport. It stress-tests municipal bylaws through an adversarial debate loop (*Attacker vs Defender vs Judge*) and hierarchical RAG (2048->512->128 tokens), reducing context window expansion by **99.27%** while guaranteeing 100% statutory provenance."
 
         elif any(w in q for w in ["creatorsflow", "concurrency", "oauth", "webhook", "financial", "mutex", "pubsub"]):
             if persona == "Tech Lead":
-                return """[TECH LEAD ANALYSIS]: CreatorsFlow — Multi-Platform Social Analytics & Financial OS:
-• Concurrency Guard: Per-user-platform `asyncio.Lock` mutex store with 300s TTL pre-expiry buffer preventing OAuth token refresh race conditions across concurrent workers.
-• Ingestion Security: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.
-• Distributed Scheduling: APScheduler background workers utilizing optimistic database row-locking (`status='publishing'`) in PostgreSQL/Supabase to prevent double posting.
-• Performance: Direct parallel API orchestration with `asyncio.gather` querying 6 platforms in < 450ms."""
+                return """### CreatorsFlow — Multi-Platform Concurrency & Architecture
+
+* **Concurrency Guard**: Per-user-platform `asyncio.Lock` mutex store with 300s TTL pre-expiry buffer preventing OAuth token refresh collisions across concurrent workers.
+* **Ingestion Security**: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.
+* **Distributed Task Safety**: APScheduler background workers utilizing PostgreSQL optimistic database row-locking (`status='publishing'`) to ensure idempotent publishing.
+* **Parallel API Latency**: Direct parallel async I/O via `asyncio.gather` querying 6 networks in **< 450ms**."""
             elif persona == "Founder":
-                return "CreatorsFlow demonstrates Amaan's 0-to-1 production execution. He designed and deployed a unified SaaS platform unifying analytics and a financial OS across 6 networks (YouTube, Meta, TikTok, Facebook, Patreon, Shopify) with multi-currency ledgers and brand deal Kanban pipelines."
+                return "CreatorsFlow demonstrates Amaan's **0-to-1 production execution**. He built and launched a live SaaS platform unifying social performance analytics and a creator financial operating system across 6 major networks with automated P&L statements and sponsorship deal Kanban pipelines."
             else:
-                return "CreatorsFlow is a production-grade full-stack SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with proactive OAuth token locking, parallel API aggregation (<450ms), and an automated creator financial operating system."
+                return "CreatorsFlow is a production-grade full-stack SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with proactive OAuth token locking, parallel API aggregation (**<450ms**), and an automated creator financial operating system."
 
         elif any(w in q for w in ["specter", "specter2", "accuracy", "embedding", "fine-tune", "mnrl", "triplet"]):
-            return """[DEEP LEARNING SPECIFICATION]: Fine-tuned SPECTER2 Proximity Embedder (110M params):
-• Phase 1 (CPU Denoising): Domain-isolated BM25 Okapi lexical mining denoised via MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and dodge the False Negative Trap.
-• Phase 2 (GPU Optimization): Trained proximity adapters on Colab T4 GPU using PyTorch Multiple Negatives Ranking Loss (MNRL) with a 16x32 contrastive batch matrix (31 implicit negatives per anchor).
-• Long-Context Pooling: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.
-• Result: InformationRetrievalEvaluator on a 10% holdout split elevated Accuracy@1 from 0.30 to 0.9700 with a 65% VRAM reduction."""
+            return """### Fine-Tuned SPECTER2 Proximity Embedder (110M Params)
+
+* **Phase 1 (CPU Denoising)**: Domain-isolated BM25 Okapi lexical mining denoised via MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and dodge the False Negative Trap.
+* **Phase 2 (GPU Optimization)**: Trained proximity adapters on Colab T4 GPU using PyTorch **Multiple Negatives Ranking Loss (MNRL)** with a 16x32 contrastive batch matrix (31 implicit negatives per anchor).
+* **Long-Context Pooling**: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.
+* **Empirical Lift**: InformationRetrievalEvaluator on a 10% holdout split elevated **Accuracy@1 from 0.30 to 0.9700** with a 65% VRAM reduction."""
 
         elif any(w in q for w in ["resmind", "rag", "meeting", "literature", "overleaf", "latex", "rrf"]):
-            return """[RESMIND RAG SYSTEM]: AI Academic Literature Discovery & Meeting Intelligence Platform:
-• Meeting Ingestion: Headless MeetingBaas bots dispatch to Google Meet/Zoom for Gladia Whisper-Zero ASR transcription.
-• Dual-Model Vector Space: Decoupled 8192-token Nomic embeddings (for conversational RAG) from 768-dim fine-tuned SPECTER2 embeddings (for scientific paper spaces).
-• Hybrid Literature Fusion: 7-query LLM fan-out across Semantic Scholar (S2AG) re-ranked via Reciprocal Rank Fusion (RRF, K=60).
-• Document Intelligence: pdfplumber isolates table bounding boxes into Markdown with automated export to Overleaf LaTeX."""
+            return """### ResMind — Academic Literature Discovery & Meeting Intelligence
 
-        elif any(w in q for w in ["deepfake", "vision", "image", "detector"]):
-            return "Amaan built a dual-framework Deepfake & Synthetic Media Detector on Kaggle datasets: 1) A PyTorch discriminator (4 convolutional blocks, BatchNorm, AdaptiveAvgPool2d) achieving 85.00% validation accuracy with early stopping, alongside 2) A TensorFlow/Keras CNN with 830,913 parameters and real-time ImageDataGenerator augmentation."
-
-        elif any(w in q for w in ["nids", "intrusion", "ann", "cybersecurity", "smote"]):
-            return "Amaan engineered a deep Artificial Neural Network (ANN) on TensorFlow/Keras for packet anomaly detection on the NSL-KDD dataset. By applying SMOTE synthetic minority over-sampling to balance rare attack vectors (DoR, Probe, R2L, U2R), the model achieved 99.65% classification accuracy on unseen test traffic."
+* **Meeting Ingestion**: Headless MeetingBaas bots capture Google Meet/Zoom audio for Gladia Whisper-Zero ASR transcription.
+* **Dual-Model Vector Space**: Decoupled 8192-token Nomic embeddings (conversational RAG) from 768-dim fine-tuned SPECTER2 embeddings (scientific papers).
+* **Hybrid Literature Fusion**: 7-query LLM fan-out across Semantic Scholar (S2AG) re-ranked via **Reciprocal Rank Fusion (RRF, K=60)**.
+* **Document Intelligence**: pdfplumber isolates table bounding boxes into Markdown with automated export to Overleaf LaTeX."""
 
         elif any(w in q for w in ["gdg", "lead", "community", "leadership", "event", "director"]):
-            return "As GDG Campus Director (2023–2026), Amaan directed a cross-functional network of 50 team members executing developer events. He conceptualized and hosted the nationwide 'For the Love of AI' event series teaching rapid AI prototyping, and represented the campus at DevFest Islamabad, Peshawar, and Google I/O Extended."
+            return "As **GDG Campus Director (2023–2026)**, Amaan led a cross-functional network of 50 team members. He conceptualized and hosted the nationwide *'For the Love of AI'* event series teaching rapid AI prototyping to hundreds of developers, and represented the campus at DevFest Islamabad, Peshawar, and Google I/O Extended."
 
         elif any(w in q for w in ["experience", "career", "background", "company", "rezinx", "agile", "zimli"]):
-            return "Amaan's experience spans: 1) Founder & Venture Builder at Agile & Metric (Jun 2026–Present, rapid AI SaaS prototyping), 2) Lead Full-Stack AI Systems Engineer at RezinX (Mar 2026–Present, CreatorsFlow cloud infrastructure), 3) AI Engineering Intern at Zimli Technologies (May 2025–Oct 2025, Gemini RAG and MFCC audio classification), and 4) GDG Campus Director (2023–2026)."
+            return """### Career Chronology & Engineering Roles
 
-        elif any(w in q for w in ["education", "degree", "university", "comsats", "cert"]):
-            return "Amaan is completing his B.S. in Artificial Intelligence at COMSATS University Islamabad (Graduation: June 2026). He holds official Google Cloud Agent Development Kit (ADK) & Vertex AI Studio certifications alongside Microsoft Azure AI Fundamentals."
-
-        elif any(w in q for w in ["hire", "role", "available", "contact", "email", "reach"]):
-            cand = self.rag_engine.candidate
-            return f"Muhammad Amaan is available for high-impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI roles. You can reach him at {cand.get('email', 'amaanawan25@gmail.com')}, via LinkedIn ({cand.get('linkedin')}), or inspect his repositories at {cand.get('github')}."
+1. **Agile & Metric** (*Founder & Venture Builder*, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
+2. **RezinX / CreatorsFlow** (*Lead Full-Stack AI Engineer*, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18/19 dashboards, and OAuth token sync.
+3. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
+4. **GDG Campus Director** (2023–2026): Directed 50 team members delivering nationwide AI workshops."""
 
         else:
             projects = [n['label'] for n in nodes if n.get('type') == 'PROJECT']
             skills = [n['label'] for n in nodes if n.get('type') == 'SKILL']
-            return f"Based on your query regarding '{query}', Amaan's Knowledge Graph highlights direct production experience in {', '.join(projects[:3]) or 'CreatorsFlow, Policy Red-Teaming, and ResMind'}, leveraging {', '.join(skills[:3]) or 'Google ADK, FastAPI, PyTorch, and Supabase'}. Ask for a deep dive on system concurrency, contrastive model fine-tuning, or multi-agent orchestration!"
-
-if __name__ == "__main__":
-    agent = RecruiterAgent()
-    res = agent.generate_response("Explain CreatorsFlow concurrency and asyncio.Lock", persona="Tech Lead")
-    print("=== AGENT RESPONSE ===")
-    print(res["agent_response"])
-    print("\nVisited Nodes:", res["nodes_visited_count"])
+            return f"Regarding **{query}**, Amaan's portfolio highlights direct capability in **{', '.join(projects[:3]) or 'CreatorsFlow, Policy Red-Teaming, and ResMind'}**, leveraging **{', '.join(skills[:3]) or 'Google ADK, FastAPI, PyTorch, and Supabase'}**.\n\nFeel free to ask for a deep architectural breakdown, inspect his benchmarks, or evaluate candidate fit against your Job Description!"

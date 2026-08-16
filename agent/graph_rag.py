@@ -46,6 +46,21 @@ class GraphRAGEngine:
         }
         return [t for t in tokens if len(t) > 1 and t not in stopwords]
 
+    @staticmethod
+    def is_greeting(query: str) -> bool:
+        q_clean = re.sub(r'[^\w\s]', '', query.strip().lower()).strip()
+        greeting_words = {"hi", "hello", "hey", "hola", "sup", "yo", "greetings", "howdy"}
+        if q_clean in greeting_words:
+            return True
+        if any(q_clean.startswith(w + " ") for w in greeting_words):
+            return True
+        if q_clean in {
+            "good morning", "good afternoon", "good evening", "how are you",
+            "who are you", "what can you do", "introduce yourself", "help"
+        }:
+            return True
+        return False
+
     def query_graph(self, query: str, max_hops: int = 2) -> Dict[str, Any]:
         """
         Executes multi-hop Graph RAG traversal starting from seed nodes matching keywords and aliases.
@@ -73,7 +88,19 @@ class GraphRAGEngine:
             if any(kw in searchable_text for kw in keywords):
                 matched_node_ids.add(node_id)
 
-        # If no seeds matched, fall back to core project nodes
+        # If query is a greeting, do not perform unprompted graph expansion
+        if self.is_greeting(query):
+            return {
+                "query": query,
+                "is_greeting": True,
+                "matched_seeds": [],
+                "total_visited_nodes": 0,
+                "traversal_trace": [],
+                "retrieved_nodes": [],
+                "candidate_context": self.candidate
+            }
+
+        # If no seeds matched for a non-greeting query, fall back to core project nodes
         if not matched_node_ids:
             matched_node_ids = {"policy_red_team", "creatorsflow", "specter2_finetune", "resmind"}
 

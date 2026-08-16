@@ -83,12 +83,34 @@ class RecruiterAgentService {
 
   // Client-Side Graph RAG Traversal Engine
   queryGraphLocal(query, persona = 'Tech Lead') {
-    const qLower = query.toLowerCase()
+    const qLower = query.toLowerCase().trim()
+    const cleanQ = qLower.replace(/[^\w\s]/g, '').trim()
+
+    // 1. Check for greeting
+    const greetingWords = ['hi', 'hello', 'hey', 'hola', 'sup', 'yo', 'greetings', 'howdy']
+    const isGreeting = greetingWords.includes(cleanQ) ||
+      greetingWords.some(w => cleanQ.startsWith(w + ' ')) ||
+      ['good morning', 'good afternoon', 'good evening', 'how are you', 'who are you', 'what can you do', 'introduce yourself'].includes(cleanQ)
+
+    if (isGreeting) {
+      return {
+        query,
+        persona,
+        agentResponse: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent. I can help evaluate his **0-to-1 AI systems architectures**, **PyTorch model fine-tuning** (0.9700 Accuracy@1), **system concurrency patterns**, or evaluate candidate fit against your Job Description. What would you like to explore?",
+        graphTrace: [],
+        seedNodes: [],
+        visitedNodesCount: 0,
+        retrievedNodes: [],
+        isServerless: false,
+        isLiveGemini: false,
+      }
+    }
+
     const tokens = qLower
       .split(/\W+/)
       .filter(t => t.length > 2 && !['the', 'and', 'what', 'how', 'about', 'is', 'his', 'for', 'tell', 'does'].includes(t))
 
-    // 1. Seed node matching across labels, aliases, summaries
+    // 2. Seed node matching across labels, aliases, summaries
     const seedNodes = this.nodes.filter(node => {
       const searchStr = `${node.label} ${(node.aliases || []).join(' ')} ${node.summary || ''} ${node.description || ''} ${node.detail || ''}`.toLowerCase()
       return tokens.some(t => searchStr.includes(t)) || (node.aliases && node.aliases.some(a => qLower.includes(a.toLowerCase())))
@@ -105,7 +127,7 @@ class RecruiterAgentService {
     const visitedIds = new Set(seedIds)
     const trace = []
 
-    // 2. Multi-hop traversal
+    // 3. Multi-hop traversal
     this.edges.forEach(edge => {
       if (seedIds.has(edge.source) || seedIds.has(edge.target)) {
         visitedIds.add(edge.source)
@@ -127,19 +149,19 @@ class RecruiterAgentService {
 
     const retrievedNodes = this.nodes.filter(n => visitedIds.has(n.id))
 
-    // 3. Response Generation (Persona Synthesizer)
+    // 4. Response Generation (Persona Synthesizer)
     let agentResponse = ''
 
     if (qLower.includes('policy') || qLower.includes('red team') || qLower.includes('red-team') || qLower.includes('fastmcp') || qLower.includes('bylaw') || qLower.includes('debate')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[TECH LEAD ARCHITECTURE SPECIFICATION]: Automated Policy Red-Teaming System
+        agentResponse = `### Automated Policy Red-Teaming System
 
-• System Overview: Multi-Agent Adversarial Debate & Legal Hierarchical RAG framework stress-testing statutory documents.
-• Data Flow: Raw Policy PDFs ──► LlamaCloud Ingestion ──► 2048/512/128-token Hierarchical Nodes ──► FAISS Vector DB ──► FastMCP SSE HTTP Bridge (:8090) ──► Google ADK Orchestrator (Attacker vs Defender vs Judge) ──► Grounded Audit JSON.
+• **System Overview**: Multi-Agent Adversarial Debate & Legal Hierarchical RAG framework stress-testing statutory documents.
+• **Data Flow**: Raw Policy PDFs ──► LlamaCloud Ingestion ──► 2048/512/128-token Hierarchical Nodes ──► FAISS Vector DB ──► FastMCP SSE HTTP Bridge (:8090) ──► Google ADK Orchestrator (Attacker vs Defender vs Judge) ──► Grounded Audit JSON.
 
 \`\`\`mermaid
 graph TD
-    A[Statutory PDF Documents] -->|LlamaCloud Agentic OCR| B[Hierarchical Nodes 2048 / 512 / 128]
+    A[Statutory PDF Documents] -->|LlamaCloud OCR| B[Hierarchical Nodes 2048 / 512 / 128]
     B -->|text-embedding-004| C[(FAISS Vector DB)]
     C -->|AutoMergingRetriever| D[FastMCP SSE HTTP Bridge :8090]
     D -->|Tool Request| E[Google ADK Multi-Agent Orchestrator]
@@ -149,45 +171,74 @@ graph TD
     H --> I[Senior JudgeAgent: Grounded Loophole Report JSON]
 \`\`\`
 
-Key Metrics:
-- 99.27% Token Compression: 73,728 raw tokens reduced to ~540 tokens across 3 debate turns via TurnSummarizerAgent.
-- 0 IPC Deadlocks: Migrated FastMCP stdio to async Server-Sent Events (SSE) HTTP transport.
-- 100% Statutory Provenance: Typed regex AST parser extracting § clauses, page numbers, and vector similarity scores.`
+**Key Architectural Metrics**:
+* **99.27% Token Compression**: 73,728 raw tokens reduced to ~540 tokens across 3 debate turns via \`TurnSummarizerAgent\`.
+* **0 IPC Deadlocks**: Migrated FastMCP stdio to async Server-Sent Events (SSE) HTTP transport.
+* **100% Statutory Provenance**: Typed regex AST parser extracting § clauses, page numbers, and vector similarity scores.`
       } else {
-        agentResponse = `Amaan engineered an Automated Policy Red-Teaming System using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE. It stress-tests municipal bylaws through an adversarial debate loop (Attacker vs Defender vs Judge) and hierarchical RAG, reducing context window expansion by 99.27% while guaranteeing statutory grounding with 100% provenance.`
+        agentResponse = `Amaan engineered an **Automated Policy Red-Teaming System** using Google ADK, Gemini 2.5 Pro/Flash, and FastMCP SSE. It stress-tests municipal bylaws through an adversarial debate loop (*Attacker vs Defender vs Judge*) and hierarchical RAG, reducing context window expansion by **99.27%** while guaranteeing statutory grounding with 100% provenance.`
       }
     } else if (qLower.includes('creatorsflow') || qLower.includes('concurrency') || qLower.includes('financial') || qLower.includes('oauth') || qLower.includes('analytics') || qLower.includes('mutex')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[TECH LEAD ANALYSIS]: CreatorsFlow — Multi-Platform Social Analytics & Financial OS:\n• Proactive Token Sync Engine: Handles 5 unique OAuth expiration windows across 6 networks (YouTube, Meta/Instagram, TikTok, Facebook, Patreon, Shopify) using per-user-platform \`asyncio.Lock\` protection with a 300-second TTL pre-expiry buffer to prevent refresh race conditions.\n• Direct Parallel API Orchestration: Concurrent async I/O via \`asyncio.gather\` aggregating 60+ unified endpoints in under 450ms, cutting dashboard latency by over 70%.\n• Ingestion Security: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.\n• Creator Financial OS: Built a multi-currency reconciliation engine (7 global currencies) featuring CSV delimiter auto-sniffing with SHA-256 row-hash deduplication and multi-tenant PostgreSQL RLS policies.`
+        agentResponse = `### CreatorsFlow — Multi-Platform Concurrency & Architecture
+
+* **Proactive Token Sync Engine**: Handles 5 unique OAuth expiration windows across 6 networks (YouTube, Meta/Instagram, TikTok, Facebook, Patreon, Shopify) using per-user-platform \`asyncio.Lock\` protection with a 300-second TTL pre-expiry buffer to prevent refresh race conditions.
+* **Direct Parallel API Orchestration**: Concurrent async I/O via \`asyncio.gather\` aggregating 60+ unified endpoints in **under 450ms**, cutting dashboard latency by over 70%.
+* **Ingestion Security**: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.
+* **Creator Financial OS**: Multi-currency reconciliation engine (7 global currencies) featuring CSV delimiter auto-sniffing with SHA-256 row-hash deduplication and multi-tenant PostgreSQL RLS policies.`
       } else if (persona === 'Founder') {
-        agentResponse = `[FOUNDER / VENTURE PERSPECTIVE]: CreatorsFlow showcases Amaan's 0-to-1 production execution. He built a unified Social Analytics & Financial OS for independent creators to eliminate operational fragmentation across 6 major networks. Features automated P&L statements, sponsorship deal Kanban pipelines (Negotiation -> Paid), and multi-currency affiliate tracking.`
+        agentResponse = `CreatorsFlow showcases Amaan's **0-to-1 production execution**. He built a unified Social Analytics & Financial OS for independent creators to eliminate operational fragmentation across 6 major networks with automated P&L statements and sponsorship deal Kanban pipelines.`
       } else {
-        agentResponse = `CreatorsFlow is a production-live SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with a comprehensive Creator Financial OS, proactive OAuth token locking, and parallelized metric aggregation (<450ms).`
+        agentResponse = `CreatorsFlow is a production-live SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with a comprehensive Creator Financial OS, proactive OAuth token locking, and parallelized metric aggregation (**<450ms**).`
       }
     } else if (qLower.includes('specter') || qLower.includes('accuracy') || qLower.includes('embedding') || qLower.includes('fine-tune') || qLower.includes('pytorch') || qLower.includes('mnrl')) {
       if (persona === 'Tech Lead') {
-        agentResponse = `[DEEP LEARNING SPECIFICATION]: Fine-tuned SPECTER2 Proximity Embedder (110M params) using a two-phase crash-safe architecture:\n• Phase 1 (CPU Denoising): Isolated 10 domain corpora to mine BM25 Okapi lexical candidates, denoised via an MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and avoid the False Negative Trap.\n• Phase 2 (GPU Optimization): Trained proximity adapters on Colab T4 GPU using PyTorch Multiple Negatives Ranking Loss (MNRL) with a 16x32 contrastive batch matrix (31 implicit negatives per anchor).\n• Context Aggregation: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.\n• Result: InformationRetrievalEvaluator (MRR@10) on a 10% holdout split elevated Accuracy@1 from 0.30 to 0.9700 with a 65% VRAM reduction.`
+        agentResponse = `### Fine-Tuned SPECTER2 Proximity Embedder (110M Params)
+
+* **Phase 1 (CPU Denoising)**: Isolated 10 domain corpora to mine BM25 Okapi lexical candidates, denoised via an MS-MARCO MiniLM Cross-Encoder to select pristine hard negatives and avoid the False Negative Trap.
+* **Phase 2 (GPU Optimization)**: Trained proximity adapters on Colab T4 GPU using PyTorch Multiple Negatives Ranking Loss (MNRL) with a 16x32 contrastive batch matrix (31 implicit negatives per anchor).
+* **Context Aggregation**: Developed Chunked Mean Pooling to encode 8,000+ char anchors without context truncation.
+* **Result**: InformationRetrievalEvaluator on a 10% holdout split elevated **Accuracy@1 from 0.30 to 0.9700** with a 65% VRAM reduction.`
       } else {
-        agentResponse = `Amaan fine-tuned AllenAI's SPECTER2 AI embedding model using PyTorch and contrastive learning (MNRL). By designing a custom BM25 + Cross-Encoder denoising algorithm, he boosted paper retrieval accuracy from 30% to an outstanding 97.00% (Accuracy@1).`
+        agentResponse = `Amaan fine-tuned AllenAI's SPECTER2 AI embedding model using PyTorch and contrastive learning (MNRL). By designing a custom BM25 + Cross-Encoder denoising algorithm, he boosted paper retrieval accuracy from 30% to an outstanding **97.00% (Accuracy@1)**.`
       }
     } else if (qLower.includes('resmind') || qLower.includes('rag') || qLower.includes('meeting') || qLower.includes('paper') || qLower.includes('overleaf')) {
-      agentResponse = `[RESMIND RAG SYSTEM]: ResMind is an AI Academic Literature Discovery & Meeting Intelligence platform:\n• Diarized Transcription: MeetingBaas headless bots capture Google Meet/Zoom audio for Gladia ASR near real-time transcription.\n• Dual-Model Vector Space: Decoupled 8192-token Nomic embeddings (for conversational RAG) from 768-dim SPECTER2 embeddings (for scientific papers).\n• 7-Query LLM Fan-out: Queries Semantic Scholar (S2AG), re-ranking results via Reciprocal Rank Fusion (RRF, K=60).\n• Document Parsing & Drafts: Isolated table bounding boxes into Markdown using pdfplumber, with automated LaTeX export to Overleaf.`
+      agentResponse = `### ResMind — Academic Discovery & Meeting Intelligence
+
+* **Diarized Transcription**: MeetingBaas headless bots capture Google Meet/Zoom audio for Gladia ASR near real-time transcription.
+* **Dual-Model Vector Space**: Decoupled 8192-token Nomic embeddings (conversational RAG) from 768-dim SPECTER2 embeddings (scientific papers).
+* **7-Query LLM Fan-out**: Queries Semantic Scholar (S2AG), re-ranking results via **Reciprocal Rank Fusion (RRF, K=60)**.
+* **Document Parsing**: Isolated table bounding boxes into Markdown using pdfplumber, with automated LaTeX export to Overleaf.`
     } else if (qLower.includes('deepfake') || qLower.includes('vision') || qLower.includes('image')) {
-      agentResponse = `[COMPUTER VISION PIPELINE]: Synthetic Media Detector using a dual framework:\n• PyTorch Discriminator: 4 convolutional blocks with BatchNorm and AdaptiveAvgPool2d, achieving 85.00% validation accuracy with early stopping after 27 epochs.\n• TensorFlow Keras CNN: 830,913 trainable parameters with real-time ImageDataGenerator augmentation (rotation, zoom, shift) on 6,500 images.`
+      agentResponse = `### Synthetic Media Detector
+
+* **PyTorch Discriminator**: 4 convolutional blocks with BatchNorm and AdaptiveAvgPool2d, achieving **85.00% validation accuracy** with early stopping after 27 epochs.
+* **TensorFlow Keras CNN**: 830,913 trainable parameters with real-time ImageDataGenerator augmentation (rotation, zoom, shift) on 6,500 images.`
     } else if (qLower.includes('nids') || qLower.includes('intrusion') || qLower.includes('cybersecurity') || qLower.includes('smote')) {
-      agentResponse = `[CYBERSECURITY ANN]: Network Intrusion Detection System built on TensorFlow/Keras analyzing NSL-KDD packet headers. Applied Synthetic Minority Over-sampling (SMOTE) to balance rare attack vectors (DoR, Probe, R2L, U2R), achieving 99.65% classification accuracy on unseen test traffic.`
+      agentResponse = `### Network Intrusion Detection System (ANN)
+
+Built on TensorFlow/Keras analyzing NSL-KDD packet headers. Applied Synthetic Minority Over-sampling (SMOTE) to balance rare attack vectors (DoR, Probe, R2L, U2R), achieving **99.65% classification accuracy** on unseen test traffic.`
     } else if (qLower.includes('experience') || qLower.includes('career') || qLower.includes('rezinx') || qLower.includes('agile') || qLower.includes('zimli')) {
-      agentResponse = `[CAREER CHRONOLOGY & ROLES]:\n1. Agile & Metric (Founder & Venture Builder, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.\n2. RezinX / CreatorsFlow (Lead Full-Stack AI Engineer, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.\n3. Zimli Technologies (AI Engineering Intern, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.\n4. GDG Campus Director (2023–2026): Led 50 developers hosting nationwide AI workshops.`
+      agentResponse = `### Career Chronology & Engineering Roles
+
+1. **Agile & Metric** (*Founder & Venture Builder*, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
+2. **RezinX / CreatorsFlow** (*Lead Full-Stack AI Engineer*, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.
+3. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
+4. **GDG Campus Director** (2023–2026): Led 50 developers hosting nationwide AI workshops.`
     } else if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('comsats') || qLower.includes('gcp') || qLower.includes('cert')) {
-      agentResponse = `[EDUCATION & CERTIFICATIONS]: Amaan is completing his B.S. in Artificial Intelligence at COMSATS University Islamabad (Graduation: June 2026). He holds official Google Cloud Agent Development Kit (ADK) & Vertex AI Studio certifications alongside Microsoft Azure AI Fundamentals.`
+      agentResponse = `### Education & Certifications
+
+Amaan is completing his **B.S. in Artificial Intelligence** at **COMSATS University Islamabad** (Graduation: **June 2026**). He holds official **Google Cloud Agent Development Kit (ADK) & Vertex AI Studio** certifications alongside **Microsoft Azure AI Fundamentals**.`
     } else if (qLower.includes('lead') || qLower.includes('gdg') || qLower.includes('community') || qLower.includes('event')) {
-      agentResponse = `[LEADERSHIP & COMMUNITY]: As GDG Campus Director (2023–2026), Amaan led a cross-functional network of 50 team members. He conceptualized and hosted the nationwide 'For the Love of AI' event series (Agentic & Startup editions) teaching rapid AI prototyping to hundreds of developers.`
+      agentResponse = `### Leadership & Community
+
+As **GDG Campus Director (2023–2026)**, Amaan led a cross-functional network of 50 team members. He conceptualized and hosted the nationwide *'For the Love of AI'* event series teaching rapid AI prototyping to hundreds of developers.`
     } else if (qLower.includes('hire') || qLower.includes('contact') || qLower.includes('email') || qLower.includes('available')) {
-      agentResponse = `Muhammad Amaan is actively available for high-impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI roles. You can contact him at amaanawan25@gmail.com, connect on LinkedIn (https://www.linkedin.com/in/amaan-ai/), or review his open-source work at https://github.com/AmaanAwan.`
+      agentResponse = `Muhammad Amaan is actively available for high-impact **AI Systems Architect**, **Lead AI Engineer**, and **Full-Stack AI** roles.\n\n• **Email**: [amaanawan25@gmail.com](mailto:amaanawan25@gmail.com)\n• **LinkedIn**: [linkedin.com/in/amaan-ai](https://www.linkedin.com/in/amaan-ai/)\n• **GitHub**: [github.com/AmaanAwan](https://github.com/AmaanAwan)`
     } else {
       const pList = retrievedNodes.filter(n => n.type === 'PROJECT').map(n => n.label)
       const sList = retrievedNodes.filter(n => n.type === 'SKILL').map(n => n.label)
-      agentResponse = `[GRAPH RAG SYNTHESIS]: Based on your query regarding '${query}', Amaan's knowledge graph highlights direct production capability in ${pList.join(', ') || 'CreatorsFlow, Policy Red-Teaming, and ResMind'}, utilizing ${sList.join(', ') || 'Google ADK, FastAPI, PyTorch, Supabase, and React'}. Adapt persona controls above or paste a Job Description for real-time fit analysis!`
+      agentResponse = `Regarding **${query}**, Amaan's Knowledge Graph highlights direct production capability in **${pList.join(', ') || 'CreatorsFlow, Policy Red-Teaming, and ResMind'}**, utilizing **${sList.join(', ') || 'Google ADK, FastAPI, PyTorch, and Supabase'}**.\n\nFeel free to ask for a deep dive on system concurrency, contrastive model fine-tuning, or multi-agent orchestration!`
     }
 
     return {

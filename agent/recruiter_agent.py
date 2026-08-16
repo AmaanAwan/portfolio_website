@@ -3,11 +3,16 @@ import json
 from typing import Dict, Any, Generator, Optional, List
 from dotenv import load_dotenv
 
-# Load environment variables from root or current directory
-load_dotenv()
+# Load .env from root project directory (override=True ensures values are not skipped)
 _root_env = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
-if os.path.exists(_root_env):
-    load_dotenv(_root_env)
+_agent_env = os.path.join(os.path.dirname(__file__), ".env")
+for _env_path in [_root_env, _agent_env]:
+    if os.path.exists(_env_path):
+        load_dotenv(_env_path, override=True)
+        print(f"[RecruiterAgent] Loaded .env from: {_env_path}")
+        break
+else:
+    load_dotenv(override=True)  # fallback to cwd
 
 try:
     from graph_rag import GraphRAGEngine
@@ -58,13 +63,20 @@ class RecruiterAgent:
         self.api_key = api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         self.default_model = os.getenv("GEMINI_MODEL", default_model)
 
+        # === STARTUP DIAGNOSTIC LOG ===
+        print(f"[RecruiterAgent] API Key present: {'YES (' + self.api_key[:10] + '...)' if self.api_key else 'NO -- will use local fallback'}")
+        print(f"[RecruiterAgent] GenAI SDK available: {GENAI_AVAILABLE}")
+        print(f"[RecruiterAgent] Model: {self.default_model}")
+
         if GENAI_AVAILABLE and self.api_key:
             try:
                 self.client = genai.Client(api_key=self.api_key)
+                print(f"[RecruiterAgent] [OK] Live Gemini client active -- model: {self.default_model}")
             except Exception as e:
-                print(f"[RecruiterAgent] GenAI Client Init Warning: {e}")
+                print(f"[RecruiterAgent] [ERROR] GenAI Client init failed: {e}")
                 self.client = None
         else:
+            print("[RecruiterAgent] [WARN] Running in LOCAL FALLBACK mode (no API key or genai unavailable)")
             self.client = None
 
     def generate_response(self, user_query: str, persona: str = "Tech Lead") -> Dict[str, Any]:

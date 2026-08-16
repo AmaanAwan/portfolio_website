@@ -46,7 +46,7 @@ class RecruiterAgentService {
   async queryGraph(query, persona = 'Tech Lead') {
     try {
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 6000)
+      const timeoutId = setTimeout(() => controller.abort(), 25000) // 25s — enough for live Gemini
 
       const endpoint = `${API_BASE_URL}/api/chat`
       const response = await fetch(endpoint, {

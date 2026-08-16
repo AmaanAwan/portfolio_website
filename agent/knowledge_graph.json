@@ -12,8 +12,11 @@
       "institution": "COMSATS University Islamabad",
       "graduation": "June 2026",
       "certifications": [
-        "Google Cloud Agent Development Kit (ADK) & Vertex AI Studio",
-        "Microsoft Azure AI Fundamentals"
+        "Develop Agents with Agent Development Kit (ADK) — Google Cloud (Jun 2026)",
+        "Generative AI Explorer: Vertex AI — Google Cloud (Feb 2025)",
+        "AI Security and Risk Management — DataCamp (Jan 2025)",
+        "Microsoft Certified: Azure AI Fundamentals (AI-900) — Microsoft (May 2024)",
+        "Machine Learning Specialization — Stanford Online / DeepLearning.AI (Feb 2024)"
       ]
     },
     "personas": [
@@ -22,18 +25,18 @@
       "Applied Machine Learning Strategist",
       "Venture Builder & Product Operator"
     ],
-    "availability": "Available for High-Impact AI Engineering, Full-Stack Architecture, and Technical Leadership Roles.",
+    "availability": "Available for High-Impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI Roles.",
     "summary": "Full-stack AI systems engineer and venture builder specializing in 0-to-1 production AI systems, multi-agent orchestration (Google ADK, FastMCP), dense retrieval fine-tuning (PyTorch MNRL on SPECTER2), high-concurrency FastAPI backends, and modern React/TypeScript frontends."
   },
   "nodes": [
     {
       "id": "policy_red_team",
       "label": "Automated Regulatory Robustness & Policy Red-Teaming System",
-      "aliases": ["policy red team", "red teaming", "policy auditor", "statutory debate", "fastmcp sse", "llama cloud", "automerging retriever"],
+      "aliases": ["policy red team", "red teaming", "policy auditor", "statutory debate", "fastmcp sse", "llama cloud", "automerging retriever", "ai governance", "ai security", "ai risk management"],
       "type": "PROJECT",
       "category": "AI Safety & Red-Teaming / Legal Tech",
       "summary": "Multi-agent adversarial AI framework stress-testing public policy documents and municipal bylaws via legal debate loops and hierarchical RAG.",
-      "description": "Engineered on Google Cloud ADK and FastMCP, running an adversarial debate loop (AttackerAgent vs DefenderAgent vs Senior JudgeAgent) using Gemini 2.5 Pro & Flash paired with hierarchical RAG (LlamaCloud agentic OCR + FAISS AutoMergingRetriever) over FastMCP SSE transport. Slashed context window expansion by 99.27% across turns via TurnSummarizerAgent and guarantees 100% statutory provenance through typed regex AST parsing.",
+      "description": "Engineered on Google Cloud ADK and FastMCP, running an adversarial debate loop (AttackerAgent vs DefenderAgent vs Senior JudgeAgent) using Gemini 3.6 Flash & Pro paired with hierarchical RAG (LlamaCloud agentic OCR + FAISS AutoMergingRetriever) over FastMCP SSE transport. Slashed context window expansion by 99.27% across turns via TurnSummarizerAgent and guarantees 100% statutory provenance through typed regex AST parsing.",
       "status": "PROD_TESTING",
       "github": "https://github.com/AmaanAwan/policy-red-team",
       "docs": "https://github.com/AmaanAwan/policy-red-team/blob/main/docs/architecture.md"
@@ -148,6 +151,70 @@
       "description": "Taught artificial intelligence, data structures, and modern software development practices to university students."
     },
 
+    {
+      "id": "cert_ai_security",
+      "label": "AI Security and Risk Management (DataCamp)",
+      "aliases": ["ai security", "risk management", "ai governance", "datacamp", "ai safety", "owasp llm", "security certification", "ai risk", "governance", "security"],
+      "type": "CERTIFICATION",
+      "category": "AI Safety & Governance",
+      "issuer": "DataCamp",
+      "date": "Jan 2025",
+      "summary": "Certified in AI Security, Risk Management & LLM Governance.",
+      "detail": "Verified credential in AI Security and Risk Management. Covers adversarial threat modeling, prompt injection vulnerabilities, data leakage prevention, model hallucination mitigation, and statutory AI compliance frameworks."
+    },
+    {
+      "id": "cert_adk_google",
+      "label": "Develop Agents with Agent Development Kit (ADK) (Google Cloud)",
+      "aliases": ["adk certification", "google adk cert", "develop agents adk", "google cloud adk", "adk"],
+      "type": "CERTIFICATION",
+      "category": "Agentic AI & Cloud",
+      "issuer": "Google Cloud",
+      "date": "Jun 2026",
+      "summary": "Official Google Cloud credential for building multi-agent systems using Google Agent Development Kit.",
+      "detail": "Architecting autonomous agents, dynamic tool calling via FastMCP, multi-turn reasoning loops, and production deployment on Google Cloud."
+    },
+    {
+      "id": "cert_vertex_ai",
+      "label": "Generative AI Explorer: Vertex AI (Google Cloud)",
+      "aliases": ["vertex ai cert", "generative ai explorer", "vertex ai", "gcp genai"],
+      "type": "CERTIFICATION",
+      "category": "Cloud & GenAI",
+      "issuer": "Google Cloud",
+      "date": "Feb 2025",
+      "summary": "Google Cloud verification in Gemini model tuning, prompt engineering, and Vertex AI Studio.",
+      "detail": "Foundation model customization, embeddings generation, vector search, and multimodal AI pipelines on Vertex AI."
+    },
+    {
+      "id": "cert_azure_ai",
+      "label": "Microsoft Certified: Azure AI Fundamentals (AI-900)",
+      "aliases": ["azure ai-900", "azure ai fundamentals", "microsoft ai cert", "ai-900"],
+      "type": "CERTIFICATION",
+      "category": "Cloud AI",
+      "issuer": "Microsoft",
+      "date": "May 2024",
+      "summary": "Microsoft certified foundational cloud AI and cognitive services.",
+      "detail": "Computer vision, natural language processing, and conversational AI workloads deployed on Azure cloud infrastructure."
+    },
+    {
+      "id": "cert_stanford_ml",
+      "label": "Machine Learning Specialization (Stanford Online / DeepLearning.AI)",
+      "aliases": ["stanford ml", "deeplearning.ai", "andrew ng ml", "machine learning specialization"],
+      "type": "CERTIFICATION",
+      "category": "Machine Learning Foundation",
+      "issuer": "Stanford Online / DeepLearning.AI",
+      "date": "Feb 2024",
+      "summary": "Supervised learning, advanced learning algorithms, and unsupervised learning by Prof. Andrew Ng.",
+      "detail": "Mathematical formulations of neural networks, decision trees, reinforcement learning, and production ML best practices."
+    },
+
+    {
+      "id": "skill_ai_security_governance",
+      "label": "AI Governance, Security & Risk Management",
+      "aliases": ["ai governance", "ai security", "ai risk management", "ai safety", "red-teaming", "statutory compliance", "llm vulnerability", "risk management", "security", "datacamp"],
+      "type": "SKILL",
+      "category": "AI Safety & Governance",
+      "detail": "Adversarial red-teaming, statutory policy compliance, prompt injection defense, model hallucination mitigation, DataCamp AI Security & Risk Management certified (Jan 2025)."
+    },
     {
       "id": "skill_llm_agentic",
       "label": "Large Language Models & Agentic AI",
@@ -349,6 +416,9 @@
   "edges": [
     { "source": "policy_red_team", "target": "skill_llm_agentic", "relation": "LEVERAGES_SKILL" },
     { "source": "policy_red_team", "target": "skill_rag_graphrag", "relation": "LEVERAGES_SKILL" },
+    { "source": "policy_red_team", "target": "skill_ai_security_governance", "relation": "LEVERAGES_SKILL" },
+    { "source": "policy_red_team", "target": "cert_ai_security", "relation": "APPLIES_CERTIFICATION" },
+    { "source": "policy_red_team", "target": "cert_adk_google", "relation": "APPLIES_CERTIFICATION" },
     { "source": "policy_red_team", "target": "technique_context_compression", "relation": "LEVERAGES_TECHNIQUE" },
     { "source": "policy_red_team", "target": "metric_token_compression", "relation": "ACHIEVED_METRIC" },
 
@@ -361,6 +431,7 @@
     { "source": "creatorsflow", "target": "metric_aggregation_latency", "relation": "ACHIEVED_METRIC" },
 
     { "source": "specter2_finetune", "target": "skill_contrastive_finetuning", "relation": "LEVERAGES_SKILL" },
+    { "source": "specter2_finetune", "target": "cert_stanford_ml", "relation": "APPLIES_FOUNDATION" },
     { "source": "specter2_finetune", "target": "technique_mnrl_loss", "relation": "LEVERAGES_TECHNIQUE" },
     { "source": "specter2_finetune", "target": "technique_bm25_cross_encoder", "relation": "LEVERAGES_TECHNIQUE" },
     { "source": "specter2_finetune", "target": "technique_chunked_mean_pooling", "relation": "LEVERAGES_TECHNIQUE" },
@@ -372,7 +443,10 @@
     { "source": "resmind", "target": "technique_chunked_mean_pooling", "relation": "LEVERAGES_TECHNIQUE" },
     { "source": "resmind", "target": "metric_specter_accuracy", "relation": "ACHIEVED_METRIC" },
 
+    { "source": "deepfake_detector", "target": "skill_ai_security_governance", "relation": "LEVERAGES_SKILL" },
     { "source": "deepfake_detector", "target": "metric_deepfake_acc", "relation": "ACHIEVED_METRIC" },
+
+    { "source": "nids_ann", "target": "skill_ai_security_governance", "relation": "LEVERAGES_SKILL" },
     { "source": "nids_ann", "target": "technique_smote", "relation": "LEVERAGES_TECHNIQUE" },
     { "source": "nids_ann", "target": "metric_nids_accuracy", "relation": "ACHIEVED_METRIC" },
 

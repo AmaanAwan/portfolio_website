@@ -185,6 +185,8 @@ class GraphRAGEngine:
                 lines.append(f"\n[EXPERIENCE] {label} ({node.get('period')})")
                 lines.append(f"  Role: {node.get('role')} at {node.get('company')}")
                 lines.append(f"  Details: {node.get('description')}")
+            elif ntype == "CERTIFICATION":
+                lines.append(f"[CERTIFICATION] {label} (Issuer: {node.get('issuer')}, Date: {node.get('date')}): {node.get('summary')} - {node.get('detail')}")
             elif ntype == "SKILL":
                 lines.append(f"[SKILL] {label} ({node.get('category')}): {node.get('detail')}")
             elif ntype == "TECHNIQUE":

@@ -225,10 +225,26 @@ Built on TensorFlow/Keras analyzing NSL-KDD packet headers. Applied Synthetic Mi
 2. **RezinX / CreatorsFlow** (*Lead Full-Stack AI Engineer*, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.
 3. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
 4. **GDG Campus Director** (2023–2026): Led 50 developers hosting nationwide AI workshops.`
-    } else if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('comsats') || qLower.includes('gcp') || qLower.includes('cert')) {
-      agentResponse = `### Education & Certifications
+    } else if (qLower.includes('governance') || qLower.includes('risk') || qLower.includes('security') || qLower.includes('datacamp') || qLower.includes('compliance')) {
+      agentResponse = `### AI Security, Governance & Risk Management
 
-Amaan is completing his **B.S. in Artificial Intelligence** at **COMSATS University Islamabad** (Graduation: **June 2026**). He holds official **Google Cloud Agent Development Kit (ADK) & Vertex AI Studio** certifications alongside **Microsoft Azure AI Fundamentals**.`
+Muhammad Amaan is certified in **AI Security and Risk Management** (**DataCamp, Jan 2025**). 
+
+* **Adversarial Red-Teaming**: Built the *Policy Red-Teaming Multi-Agent System* on Google Cloud ADK to stress-test statutory regulatory documents for loopholes and compliance exploits.
+* **LLM Vulnerability Mitigation**: Expertise in prompt injection defense, data leakage prevention, hallucination guardrails, and OWASP Top 10 for LLM security.
+* **Network Threat Detection**: Engineered a Deep Learning **Network Intrusion Detection System (ANN)** on TensorFlow/Keras achieving **99.65% classification accuracy** on packet anomaly traffic.`
+    } else if (qLower.includes('education') || qLower.includes('degree') || qLower.includes('comsats') || qLower.includes('gcp') || qLower.includes('cert') || qLower.includes('certification') || qLower.includes('license')) {
+      agentResponse = `### Education & Verified Industry Certifications
+
+**Education**:
+* **B.S. in Artificial Intelligence** — COMSATS University Islamabad (*Graduation: June 2026*)
+
+**Verified Certifications & Licenses**:
+1. **Develop Agents with Agent Development Kit (ADK)** — *Google Cloud (Jun 2026)*
+2. **Generative AI Explorer: Vertex AI** — *Google Cloud (Feb 2025)*
+3. **AI Security and Risk Management** — *DataCamp (Jan 2025)*
+4. **Microsoft Certified: Azure AI Fundamentals (AI-900)** — *Microsoft (May 2024)*
+5. **Machine Learning Specialization** — *Stanford Online / DeepLearning.AI (Feb 2024)*`
     } else if (qLower.includes('lead') || qLower.includes('gdg') || qLower.includes('community') || qLower.includes('event')) {
       agentResponse = `### Leadership & Community
 

@@ -38,7 +38,7 @@ function App() {
     { id: 'projects', label: 'Projects & Architectures', icon: FolderGit2 },
     { id: 'experience', label: 'Experience', icon: Briefcase },
     { id: 'education', label: 'Edu & Skills', icon: GraduationCap },
-    { id: 'terminal', label: 'Recruiter Agent', icon: Terminal, badge: 'In Dev' },
+    { id: 'terminal', label: 'Recruiter Agent', icon: Terminal },
   ]
 
   const socialLinks = [

@@ -37,3 +37,9 @@ venv/
 *.njsproj
 *.sln
 *.sw?
+
+# Testing artifacts
+agent_test_report.json
+coverage/
+.coverage
+htmlcov/

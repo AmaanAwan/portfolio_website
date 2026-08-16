@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { Sparkles, Send, Network, FileText, Bot, RefreshCw, Construction, CheckCircle2 } from 'lucide-react'
+import { Sparkles, Send, Network, FileText, Bot, RefreshCw, CheckCircle2, Cpu } from 'lucide-react'
 import { recruiterAgentService } from '../services/recruiterAgentService.js'
 import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
 import JdFitAnalyzerModal from '../components/JdFitAnalyzerModal.jsx'
-import InDevelopmentModal from '../components/InDevelopmentModal.jsx'
+import ArchitectureSpecsModal from '../components/ArchitectureSpecsModal.jsx'
 import MarkdownRenderer from '../components/MarkdownRenderer.jsx'
 
 
@@ -12,7 +12,7 @@ const INITIAL_LOGS = [
   { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) & GenAI Engine [v2.6.0]...' },
   { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 6 Projects, 5 Roles, 25+ Skills & Techniques' },
   { type: 'system', text: 'Connected to Vercel Serverless / Google Cloud ADK API [/api/chat]' },
-  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK, Gemini, and Graph RAG. Select a Recruiter Persona above, inspect the reconstructed Entity Graph, or ask me about his technical architectures, PyTorch fine-tuning, system concurrency, or availability!" },
+  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK, Gemini 3.6 Flash, and Graph RAG. Select a Recruiter Persona above, inspect the reconstructed Entity Graph, or ask me about his technical architectures, PyTorch fine-tuning, system concurrency, or availability!" },
 ]
 
 export default function AgentTerminalView({ _onNavigate }) {
@@ -22,7 +22,7 @@ export default function AgentTerminalView({ _onNavigate }) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [showGraph, setShowGraph] = useState(false)
   const [isJdModalOpen, setIsJdModalOpen] = useState(false)
-  const [isInDevModalOpen, setIsInDevModalOpen] = useState(false)
+  const [isSpecsModalOpen, setIsSpecsModalOpen] = useState(false)
   const [latestTrace, setLatestTrace] = useState(null)
   const [visitedNodes, setVisitedNodes] = useState([])
 
@@ -94,9 +94,10 @@ export default function AgentTerminalView({ _onNavigate }) {
           <span className="hidden sm:inline text-slate-600">— Native Tool-Calling &amp; Graph RAG Active.</span>
         </div>
         <button
-          onClick={() => setIsInDevModalOpen(true)}
-          className="px-3 py-1 rounded-lg bg-emerald-200/70 hover:bg-emerald-300/80 text-emerald-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+          onClick={() => setIsSpecsModalOpen(true)}
+          className="px-3 py-1 rounded-lg bg-emerald-200/70 hover:bg-emerald-300/80 text-emerald-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
         >
+          <Cpu size={12} />
           <span>Architecture Specs</span>
         </button>
       </div>
@@ -228,7 +229,7 @@ export default function AgentTerminalView({ _onNavigate }) {
                       {log.isLiveGemini && (
                         <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold flex items-center gap-1">
                           <CheckCircle2 size={11} />
-                          Live Gemini 2.5
+                          Live Gemini 3.6 Flash
                         </span>
                       )}
                       {log.isServerless && (
@@ -307,10 +308,10 @@ export default function AgentTerminalView({ _onNavigate }) {
         onClose={() => setIsJdModalOpen(false)}
       />
 
-      {/* In Development / Specs Modal */}
-      <InDevelopmentModal
-        isOpen={isInDevModalOpen}
-        onClose={() => setIsInDevModalOpen(false)}
+      {/* Architecture Specs Modal */}
+      <ArchitectureSpecsModal
+        isOpen={isSpecsModalOpen}
+        onClose={() => setIsSpecsModalOpen(false)}
       />
 
     </div>

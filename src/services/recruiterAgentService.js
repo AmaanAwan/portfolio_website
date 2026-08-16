@@ -270,7 +270,31 @@ As **GDG Campus Director (2023–2026)**, Amaan led a cross-functional network o
     }
   }
 
-  evaluateJdFit(jdText) {
+  async evaluateJdFit(jdText) {
+    if (this.baseUrl) {
+      try {
+        const response = await fetch(`${this.baseUrl}/api/fit-analysis`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jd_text: jdText })
+        })
+        if (response.ok) {
+          const data = await response.json()
+          return {
+            scorePercentage: data.fit_score_percentage || 90,
+            matchedTech: data.matched_skills || [],
+            matchedProjects: data.relevant_projects || [],
+            matchedTechniques: data.matched_techniques || [],
+            matchedMetrics: data.key_achievements || [],
+            summary: data.summary || '',
+          }
+        }
+      } catch (err) {
+        console.warn('API fit-analysis fetch failed, falling back to local Graph RAG evaluation:', err)
+      }
+    }
+
+    // Local Graph RAG evaluation fallback
     const lower = jdText.toLowerCase()
     const matchedNodes = this.nodes.filter(n => {
       return (

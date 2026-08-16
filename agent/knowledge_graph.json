@@ -20,10 +20,9 @@
       ]
     },
     "personas": [
-      "The '0 to 1' AI Systems Architect",
-      "Full-Stack AI & SaaS Engineer",
-      "Applied Machine Learning Strategist",
-      "Venture Builder & Product Operator"
+      "Multi-Agent & RAG Systems Architect",
+      "Full-Stack AI & Machine Learning Engineer",
+      "Live SaaS/ MVP Developer"
     ],
     "availability": "Available for High-Impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI Roles.",
     "summary": "Full-stack AI systems engineer and venture builder specializing in 0-to-1 production AI systems, multi-agent orchestration (Google ADK, FastMCP), dense retrieval fine-tuning (PyTorch MNRL on SPECTER2), high-concurrency FastAPI backends, and modern React/TypeScript frontends."

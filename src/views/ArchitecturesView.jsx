@@ -3,7 +3,7 @@ import { PROJECTS_DATA } from '../data/projectsData.js'
 import MermaidDiagram from '../components/MermaidDiagram.jsx'
 import { 
   Search, X, ExternalLink, ChevronDown, ChevronUp, 
-  Layers, Sparkles, Filter, CheckCircle2, Play, Code, RefreshCw
+  Layers, Sparkles, Filter, CheckCircle2, Play, Code, RefreshCw, Star
 } from 'lucide-react'
 
 import { GithubIcon } from '../components/SocialIcons.jsx'
@@ -70,8 +70,8 @@ export default function ArchitecturesView({ _onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [isFilterExpanded, setIsFilterExpanded] = useState(false)
   
-  // Project Whole-Card Collapsed State
-  const [expandedProjects, setExpandedProjects] = useState({})
+  // Project Exclusive Accordion Expanded State
+  const [expandedProjectId, setExpandedProjectId] = useState('policy-red-team')
 
   // Inner Architecture Sub-Accordion state
   const [expandedArchitectures, setExpandedArchitectures] = useState({ 'policy-red-team': true, creatorsflow: true })
@@ -114,15 +114,23 @@ export default function ArchitecturesView({ _onNavigate }) {
   }
 
   const toggleProjectCard = (id) => {
-    setExpandedProjects(prev => ({ ...prev, [id]: !prev[id] }))
+    setExpandedProjectId(prev => {
+      const next = prev === id ? null : id
+      if (next) {
+        setTimeout(() => {
+          const el = document.getElementById(`project-card-${next}`)
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+          }
+        }, 50)
+      }
+      return next
+    })
   }
 
-  const isAllProjectsExpanded = PROJECTS_DATA.length > 0 && PROJECTS_DATA.every(p => expandedProjects[p.id])
+  const isAllProjectsExpanded = Boolean(expandedProjectId)
   const toggleAllProjects = () => {
-    const nextState = !isAllProjectsExpanded
-    const updated = {}
-    PROJECTS_DATA.forEach(p => { updated[p.id] = nextState })
-    setExpandedProjects(updated)
+    setExpandedProjectId(prev => (prev ? null : (PROJECTS_DATA[0]?.id || null)))
   }
 
   const filteredProjects = useMemo(() => {
@@ -423,10 +431,10 @@ export default function ArchitecturesView({ _onNavigate }) {
         </button>
       </div>
 
-      {/* PROJECTS LIST */}
-      <div className="space-y-8">
+      {/* PROJECTS 2-COLUMN RESPONSIVE GRID WITH EXCLUSIVE ACCORDION */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {filteredProjects.length === 0 ? (
-          <div className="glass-panel-light p-12 rounded-3xl text-center space-y-4 border border-slate-200 bg-white">
+          <div className="lg:col-span-2 glass-panel-light p-12 rounded-3xl text-center space-y-4 border border-slate-200 bg-white">
             <div className="text-slate-400 font-mono text-sm">// NO MATCHING ARCHITECTURES FOUND</div>
             <p className="text-xs text-slate-500">Try clearing or adjusting your tag filters to view projects.</p>
             <button
@@ -439,9 +447,8 @@ export default function ArchitecturesView({ _onNavigate }) {
         ) : (
           filteredProjects.map((project) => {
             const StatusIcon = project.statusIcon
-            const isCardExpanded = Boolean(expandedProjects[project.id])
+            const isCardExpanded = expandedProjectId === project.id
             const isArchExpanded = Boolean(expandedArchitectures[project.id])
-            const activeNodeIndex = activeNodeMap[project.id] ?? 0
 
             const previewIndustry = project.industryTags.slice(0, 2)
             const previewTech = project.techTags.slice(0, 3)
@@ -451,90 +458,144 @@ export default function ArchitecturesView({ _onNavigate }) {
               <article 
                 key={project.id}
                 id={`project-card-${project.id}`}
-                className="glass-panel-light rounded-3xl p-6 sm:p-8 space-y-6 border border-slate-200 hover:border-slate-300 transition-all shadow-sm bg-white relative overflow-hidden"
+                className={`glass-panel-light rounded-3xl p-6 sm:p-8 space-y-5 transition-all duration-300 relative overflow-hidden bg-white flex flex-col justify-between ${
+                  isCardExpanded ? 'lg:col-span-2 shadow-xl ring-2 ring-emerald-500/20' : 'lg:col-span-1 h-full hover:shadow-md'
+                } ${
+                  project.isFeatured
+                    ? 'border-2 border-emerald-500/50 shadow-lg shadow-emerald-500/5 ring-1 ring-emerald-400/30'
+                    : 'border border-slate-200 hover:border-slate-300'
+                }`}
               >
-                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-100 pb-5">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h2 
-                        onClick={() => toggleProjectCard(project.id)}
-                        className="font-serif italic text-2xl sm:text-3xl text-slate-900 font-normal hover:text-[#10B981] transition-colors cursor-pointer"
-                      >
-                        {project.name}
-                      </h2>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800">
+                {/* Ambient Top Accent Bar for Flagships */}
+                {project.isFeatured && (
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500" />
+                )}
+
+                <div className="space-y-4">
+                  {/* Top Bar: Status Badges & Quick Action Links */}
+                  <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {project.isFeatured && (
+                        <span 
+                          title="Featured Flagship Project"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-mono font-bold shadow-xs"
+                        >
+                          <Star size={12} className="fill-amber-400 text-amber-500" />
+                          <span>Featured</span>
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
                         <StatusIcon size={13} />
-                        {project.statusLabel}
+                        <span>{project.statusLabel}</span>
                       </span>
                     </div>
-                    <p className="font-sans text-sm sm:text-base text-slate-600 font-medium">
-                      {project.tagline}
-                    </p>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {project.links.github && (
+                        <a
+                          href={project.links.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 hover:bg-slate-200 text-xs font-mono text-slate-800 transition-all font-semibold"
+                          title="GitHub Repository"
+                        >
+                          <GithubIcon size={14} />
+                          <span className="hidden sm:inline">GitHub</span>
+                        </a>
+                      )}
+                      {project.links.demo && project.links.demo !== '#' && (
+                        <a
+                          href={project.links.demo}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10B981] text-white font-bold text-xs font-mono hover:bg-slate-900 transition-all shadow-sm"
+                          title="Live System"
+                        >
+                          <ExternalLink size={14} />
+                          <span>Live System</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    {project.links.github && (
-                      <a
-                        href={project.links.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 hover:bg-slate-200 text-xs font-mono text-slate-800 transition-all font-semibold"
-                      >
-                        <GithubIcon size={14} />
-                        <span>GitHub</span>
-                      </a>
-                    )}
-                    {project.links.demo && project.links.demo !== '#' && (
-                      <a
-                        href={project.links.demo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#10B981] text-white font-bold text-xs font-mono hover:bg-slate-900 transition-all shadow-sm"
-                      >
-                        <ExternalLink size={14} />
-                        <span>Live System</span>
-                      </a>
-                    )}
+                  {/* Full-width Title Row with Far-Right Expand/Collapse Arrow */}
+                  <div 
+                    onClick={() => toggleProjectCard(project.id)}
+                    className="w-full flex items-start justify-between gap-4 cursor-pointer group select-none"
+                  >
+                    <div className="space-y-1 flex-1">
+                      <h2 className="font-serif italic text-2xl sm:text-3xl text-slate-900 font-normal group-hover:text-[#10B981] transition-colors leading-tight">
+                        {project.name}
+                      </h2>
+                      <p className="font-sans text-sm text-slate-600 font-medium leading-relaxed">
+                        {project.tagline}
+                      </p>
+                    </div>
+
+                    <div className="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-emerald-100 text-slate-500 group-hover:text-emerald-700 border border-slate-200 group-hover:border-emerald-300 flex items-center justify-center transition-all shrink-0 mt-1 shadow-xs">
+                      {isCardExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </div>
                   </div>
                 </div>
 
                 {!isCardExpanded ? (
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2 items-center">
-                      {previewIndustry.map(tag => (
-                        <span key={tag} className="tag-industry-light px-2.5 py-0.5 rounded-full text-xs font-mono font-medium">
-                          {tag}
+                  <div className="flex-1 flex flex-col justify-between space-y-4 pt-1">
+                    <div className="space-y-3">
+                      {/* Tags Matrix Preview */}
+                      <div className="flex flex-wrap gap-1.5 items-center">
+                        {previewIndustry.map(tag => (
+                          <span key={tag} className="tag-industry-light px-2.5 py-0.5 rounded-full text-xs font-mono font-medium">
+                            {tag}
+                          </span>
+                        ))}
+                        {previewTech.map(tag => (
+                          <span key={tag} className="tag-tech-light px-2.5 py-0.5 rounded-full text-xs font-mono font-medium">
+                            {tag}
+                          </span>
+                        ))}
+                        {previewTechnique.map(tag => (
+                          <span key={tag} className="tag-technique-light px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold">
+                            {tag}
+                          </span>
+                        ))}
+                        <span className="text-[11px] font-mono text-slate-500">
+                          +{project.industryTags.length + project.techTags.length + project.techniqueTags.length - (previewIndustry.length + previewTech.length + previewTechnique.length)} more
                         </span>
-                      ))}
-                      {previewTech.map(tag => (
-                        <span key={tag} className="tag-tech-light px-2.5 py-0.5 rounded-full text-xs font-mono font-medium">
-                          {tag}
-                        </span>
-                      ))}
-                      {previewTechnique.map(tag => (
-                        <span key={tag} className="tag-technique-light px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold">
-                          {tag}
-                        </span>
-                      ))}
-                      <span className="text-[11px] font-mono text-slate-500">
-                        +{project.industryTags.length + project.techTags.length + project.techniqueTags.length - (previewIndustry.length + previewTech.length + previewTechnique.length)} more tags
-                      </span>
-                    </div>
+                      </div>
 
-                    <p className="font-sans text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                      {project.summary}
-                    </p>
+                      <p className="font-sans text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                        {project.summary}
+                      </p>
+
+                      {/* Key Benchmark Metrics Quick View */}
+                      {project.metrics && project.metrics.length > 0 && (
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          {project.metrics.slice(0, 2).map((metric, idx) => (
+                            <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                              <span className="text-[10px] font-mono text-slate-500 block truncate">{metric.label}</span>
+                              <span className="text-xs sm:text-sm font-bold font-mono text-slate-900 block truncate">
+                                {metric.value}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
                     <button
                       onClick={() => toggleProjectCard(project.id)}
-                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-mono text-slate-800 transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-mono font-bold transition-all shadow-xs cursor-pointer group mt-auto"
                     >
-                      <span className="flex items-center gap-2 text-emerald-800 font-semibold">
-                        <Sparkles size={14} />
-                        <span>View Architecture Diagram &amp; Complete Case Study</span>
+                      <span className="flex items-center gap-2">
+                        <Sparkles size={14} className="text-emerald-300" />
+                        <span>Expand Full Architecture Blueprint</span>
                       </span>
-                      <div className="flex items-center gap-1 text-slate-500">
-                        <span>Expand Case Study</span>
+                      <div className="flex items-center gap-1 text-slate-300 group-hover:text-white">
+                        <span>Deep Dive</span>
                         <ChevronDown size={14} />
                       </div>
                     </button>
@@ -658,7 +719,7 @@ export default function ArchitecturesView({ _onNavigate }) {
                                             <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
                                               Step {i + 1}
                                             </span>
-                                            <span className="text-slate-900 text-sm font-semibold">{node.title}</span>
+                                            <span className="text-slate-900 text-sm font-semibold">{node.title.replace(/^\s*\d+[\.\:\-\s]+/, '')}</span>
                                           </div>
                                         </div>
                                         <div className="text-[11px] leading-relaxed font-sans text-slate-600">
@@ -689,7 +750,7 @@ export default function ArchitecturesView({ _onNavigate }) {
                         onClick={() => toggleProjectCard(project.id)}
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-mono text-slate-600 transition-colors cursor-pointer font-medium"
                       >
-                        <span>Collapse Case Study</span>
+                        <span>Collapse Architecture Blueprint</span>
                         <ChevronUp size={14} />
                       </button>
                     </div>

@@ -10,16 +10,19 @@ export default function JdFitAnalyzerModal({ isOpen, onClose }) {
 
   if (!isOpen) return null
 
-  const handleAnalyze = (e) => {
+  const handleAnalyze = async (e) => {
     e.preventDefault()
     if (!jdText.trim()) return
 
     setIsAnalyzing(true)
-    setTimeout(() => {
-      const res = recruiterAgentService.evaluateJdFit(jdText)
+    try {
+      const res = await recruiterAgentService.evaluateJdFit(jdText)
       setAnalysis(res)
+    } catch (err) {
+      console.error('Error evaluating JD fit:', err)
+    } finally {
       setIsAnalyzing(false)
-    }, 500)
+    }
   }
 
   const sampleJd = `Senior AI & Full-Stack Engineer

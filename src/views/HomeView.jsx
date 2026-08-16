@@ -3,10 +3,9 @@ import { FolderGit2, ArrowRight, Terminal, Sparkles, ExternalLink } from 'lucide
 import { LinkedinIcon, MailIcon, GithubIcon, InstagramIcon } from '../components/SocialIcons.jsx'
 
 const PERSONAS = [
-  'Full-Stack AI & Machine Learning Engineer',
   'Multi-Agent & RAG Systems Architect',
-  'Live SaaS Developer (CreatorsFlow)',
-  'Venture Builder at Agile & Metric',
+  'Full-Stack AI & Machine Learning Engineer',
+  'Live SaaS/ MVP Developer',
 ]
 
 function CountUpNumber({ targetValue, decimals = 2, duration = 1400, prefix = '', suffix = '' }) {

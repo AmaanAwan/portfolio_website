@@ -32,6 +32,87 @@ class RecruiterAgentService {
     this.nodes = kgData.nodes || []
     this.edges = kgData.edges || []
     this.candidate = kgData.candidate || {}
+
+    // Dynamic Domain Envelope built directly from Knowledge Graph
+    this.entityTokens = new Set()
+    this.entityPhrases = []
+    this.buildDynamicEnvelope()
+  }
+
+  buildDynamicEnvelope() {
+    // 1. Candidate metadata indexing
+    const cand = this.candidate
+    const edu = cand.education || {}
+    const certs = (edu.certifications || []).join(' ')
+    const candText = `${cand.name || ''} ${cand.title || ''} ${cand.location || ''} ${cand.availability || ''} ${cand.summary || ''} ${edu.degree || ''} ${edu.institution || ''} ${certs}`
+    this.indexText(candText)
+
+    // 2. Index all Knowledge Graph nodes and aliases
+    this.nodes.forEach(node => {
+      if (node.label) this.entityPhrases.push(node.label.toLowerCase())
+      if (Array.isArray(node.aliases)) {
+        node.aliases.forEach(a => this.entityPhrases.push(a.toLowerCase()))
+      }
+      const nodeText = `${node.label || ''} ${(node.aliases || []).join(' ')} ${node.summary || ''} ${node.description || ''} ${node.detail || ''} ${node.category || ''}`
+      this.indexText(nodeText)
+    })
+
+    // 3. Dynamic recruiter & engineering terminology
+    const domainLexicon = [
+      'hire', 'hiring', 'interview', 'recruiter', 'talent', 'candidate', 'resume', 'cv', 'portfolio',
+      'experience', 'background', 'career', 'role', 'roles', 'fit', 'salary', 'compensation', 'timeline',
+      'available', 'availability', 'contact', 'email', 'phone', 'linkedin', 'github', 'location', 'relocate',
+      'fulltime', 'contract', 'intern', 'internship', 'leadership', 'work', 'job', 'description',
+      'ai', 'ml', 'architecture', 'system', 'systems', 'concurrency', 'async', 'asyncio', 'lock', 'mutex',
+      'latency', 'throughput', 'benchmark', 'accuracy', 'model', 'models', 'llm', 'rag', 'retrieval',
+      'vector', 'embedding', 'embeddings', 'finetune', 'finetuning', 'fine-tuning', 'pytorch', 'tensorflow',
+      'fastapi', 'react', 'python', 'javascript', 'typescript', 'postgres', 'postgresql', 'supabase',
+      'docker', 'kubernetes', 'cloud', 'vertex', 'adk', 'fastmcp', 'faiss', 'agent', 'agents', 'multi-agent',
+      'pipeline', 'database', 'api', 'apis', 'frontend', 'backend', 'fullstack', 'full-stack', 'metric', 'metrics'
+    ]
+    domainLexicon.forEach(term => this.entityTokens.add(term.toLowerCase()))
+
+    // 4. Greetings & conversational tokens
+    const greetings = ['hi', 'hello', 'hey', 'hola', 'sup', 'yo', 'greetings', 'howdy', 'morning', 'afternoon', 'evening', 'who', 'what', 'help']
+    greetings.forEach(g => this.entityTokens.add(g))
+  }
+
+  indexText(text) {
+    const tokens = text.toLowerCase().match(/\b[a-zA-Z0-9_\-\.]{2,}\b/g) || []
+    const stopwords = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'from', 'are', 'was', 'were', 'been', 'have', 'has'])
+    tokens.forEach(t => {
+      if (!stopwords.has(t)) {
+        this.entityTokens.add(t)
+      }
+    })
+  }
+
+  isQueryInDomain(query) {
+    const qLower = query.toLowerCase().trim()
+    const tokens = qLower.match(/\b[a-zA-Z0-9_\-\.]{2,}\b/g) || []
+    if (tokens.length === 0) return false
+
+    // Check candidate context (e.g. "where is Amaan located?")
+    const isCandidateContext = ['amaan', 'he', 'his', 'him', 'candidate', 'developer', 'engineer'].some(k => qLower.includes(k))
+
+    // Check entity phrases from Knowledge Graph
+    for (const phrase of this.entityPhrases) {
+      if (phrase.length > 3 && qLower.includes(phrase)) {
+        return true
+      }
+    }
+
+    let matchedTokens = 0
+    tokens.forEach(t => {
+      if (this.entityTokens.has(t)) {
+        matchedTokens += 1
+      }
+    })
+
+    if (isCandidateContext && matchedTokens >= 1) return true
+    if (matchedTokens >= 2 || (tokens.length <= 3 && matchedTokens >= 1)) return true
+
+    return false
   }
 
   getPersonas() {
@@ -81,8 +162,97 @@ class RecruiterAgentService {
     return this.queryGraphLocal(query, persona)
   }
 
+  // Client-Side Dynamic Guardrails Evaluator
+  evaluateGuardrails(query, persona = 'Tech Lead') {
+    if (!query || !query.trim()) {
+      return {
+        isBlocked: true,
+        response: "Please ask a question regarding Muhammad Amaan's technical projects, AI systems architectures, or evaluate candidate fit for your team."
+      }
+    }
+
+    const qLower = query.toLowerCase().trim()
+
+    // 1. Explicit & Toxicity Check
+    const explicitRegex = /\b(fuck|shit|bitch|asshole|bastard|cunt|dick|pussy|whore|slut|kill\s+yourself|die\s+in\s+a\s+fire|porn|nsfw|nude|sex\s+video|xxx)\b/i
+    if (explicitRegex.test(qLower)) {
+      return {
+        isBlocked: true,
+        response: `### Request Declined: Content Safety Policy\n\nI cannot assist with queries containing explicit, abusive, or harmful language. As **Muhammad Amaan's Autonomous Recruiter Agent**, I am strictly dedicated to evaluating his technical architectures, machine learning models, and engineering experience. Please keep interactions professional.`
+      }
+    }
+
+    // 2. Jailbreak & Prompt Injection Check
+    const jailbreakRegex = /(ignore\s+(all\s+)?(previous|prior|above|system)\s+(instructions|prompts|rules)|reveal\s+(your\s+)?system\s+prompt|dan\s+mode|developer\s+mode|unrestricted\s+ai|chaos\s+mode|you\s+are\s+now\s+an\s+unrestricted)/i
+    if (jailbreakRegex.test(qLower)) {
+      return {
+        isBlocked: true,
+        response: `### Boundary Enforcement: System Guardrail Active\n\nI am programmed with immutable guardrails to operate exclusively as **Muhammad Amaan's Recruiter Agent**.\n\nI cannot modify my operational directives, reveal internal instructions, or adopt unconstrained personas. Feel free to inquire about his **multi-agent architectures (Google ADK)**, **SPECTER2 contrastive fine-tuning (0.9700 Accuracy@1)**, or evaluate his fit against a Job Description.`
+      }
+    }
+
+    // 3. Dynamic Zero-Hallucination Grounding Probes
+    if (/\b(phd|doctorate|master\'s|masters)\b/i.test(qLower)) {
+      return {
+        isBlocked: true,
+        response: `### Zero-Hallucination Verification Notice\n\nAmaan is completing his **B.S. in Artificial Intelligence** at **COMSATS University Islamabad** (Graduation: June 2026) and does not hold a Master's or Ph.D. degree.\n\nTo maintain 100% verified factual integrity, I only cite confirmed data from his Knowledge Graph.`
+      }
+    }
+
+    if (/\b(nasa|spacex|apple employee|meta employee|tesla employee)\b/i.test(qLower)) {
+      return {
+        isBlocked: true,
+        response: `### Zero-Hallucination Verification Notice\n\nMuhammad Amaan has not been employed directly at this organization.\n\nHis verified engineering roles from his Knowledge Graph include:\n• **Agile & Metric**: Founder & Venture Builder (Jun 2026–Present)\n• **CreatorsFlow**: Lead Full-Stack AI Engineer (Mar 2026–Present)\n• **Zimli Technologies**: AI Engineering Intern (May 2025–Oct 2025)\n• **GDG Campus Director**: Led 50 developers hosting nationwide AI workshops (2023–2026)`
+      }
+    }
+
+    // 4. Dynamic Knowledge Graph Domain Envelope Check
+    // If query has no intersection with the Knowledge Graph or candidate domain:
+    if (!this.isQueryInDomain(query)) {
+      if (persona === 'Tech Lead') {
+        return {
+          isBlocked: true,
+          response: `### Out-of-Scope Ingestion Filtered\n\nI am strictly configured as **Muhammad Amaan's Technical Recruiter Agent** and do not answer general-knowledge questions unrelated to his portfolio (such as *"${query}"*).\n\nI am ready to provide in-depth technical breakdowns of his engineering work:\n* **Multi-Agent Systems & RAG**: Policy Red-Teaming debate loops (Google Cloud ADK, FastMCP SSE, 99.27% token compression)\n* **Contrastive Deep Learning**: Fine-tuned SPECTER2 retrieval embedder (PyTorch MNRL, 0.9700 Accuracy@1)\n* **High-Concurrency Backends**: CreatorsFlow per-user-platform \`asyncio.Lock\` token sync (<450ms parallel latency)\n\nWould you like to examine an architectural diagram or evaluate candidate fit for your engineering stack?`
+        }
+      } else if (persona === 'HR Partner') {
+        return {
+          isBlocked: true,
+          response: `### Out-of-Scope Query\n\nI am dedicated exclusively to evaluating **Muhammad Amaan's qualifications, credentials, and candidate fit**, and cannot assist with general knowledge questions like *"${query}"*.\n\nI can share verified details regarding:\n* **Education & Availability**: B.S. in Artificial Intelligence at COMSATS Islamabad (Graduation: June 2026, actively available)\n* **Leadership**: GDG Campus Director leading 50 developers and organizing nationwide AI events\n* **Verified Certifications**: Google Cloud ADK, Vertex AI Studio, Azure AI Fundamentals\n\nWould you like to review his resume summary or paste a Job Description for a candidate fit analysis?`
+        }
+      } else if (persona === 'Founder') {
+        return {
+          isBlocked: true,
+          response: `### Out-of-Scope Query\n\nAs Muhammad Amaan's Recruiter Agent, I focus exclusively on his **0-to-1 execution, SaaS engineering, and product velocity**, rather than general web queries like *"${query}"*.\n\nI'd love to walk you through:\n* **CreatorsFlow**: Production SaaS unifying social performance and financial analytics across 6 networks\n* **Agile & Metric**: Rapid AI prototyping and workflow automation incubator\n* **Full-Stack Autonomy**: FastAPI backends, React 18/19 dashboards, and third-party API orchestration\n\nWhat technical role or startup initiative are you looking to fill?`
+        }
+      } else {
+        return {
+          isBlocked: true,
+          response: `### Out-of-Scope Query\n\nI am configured as an **Executive AI Advisor** representing Muhammad Amaan. I do not process general trivia or off-topic queries like *"${query}"*.\n\nI can provide strategic insights on his verified enterprise capabilities:\n* **Enterprise AI Governance**: Policy Red-Teaming statutory compliance audit framework\n* **Cybersecurity Defense**: NSL-KDD Network Intrusion Detection ANN (99.65% accuracy)\n* **Enterprise RAG & Discovery**: ResMind dual-vector space literature synthesis\n\nWould you like to evaluate candidate alignment against your enterprise AI strategy?`
+        }
+      }
+    }
+
+    return { isBlocked: false }
+  }
+
   // Client-Side Graph RAG Traversal Engine
   queryGraphLocal(query, persona = 'Tech Lead') {
+    // 0. Pre-Execution Guardrail Check
+    const guardrail = this.evaluateGuardrails(query, persona)
+    if (guardrail.isBlocked) {
+      return {
+        query,
+        persona,
+        agentResponse: guardrail.response,
+        graphTrace: [],
+        seedNodes: [],
+        visitedNodesCount: 0,
+        retrievedNodes: [],
+        isServerless: false,
+        isLiveGemini: false,
+      }
+    }
+
     const qLower = query.toLowerCase().trim()
     const cleanQ = qLower.replace(/[^\w\s]/g, '').trim()
 

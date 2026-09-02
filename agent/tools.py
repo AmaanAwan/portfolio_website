@@ -100,26 +100,50 @@ def evaluate_job_description_fit(jd_text: str) -> Dict[str, Any]:
     Returns:
         Dictionary with fit score percentage, matched skills, techniques, relevant projects, and synthesis.
     """
-    rag_res = rag_engine.query_graph(jd_text, max_hops=2)
-    matching_nodes = rag_res.get("retrieved_nodes", [])
+    jd_lower = jd_text.lower()
+    
+    # Check direct lexical matches against all Knowledge Graph nodes
+    direct_matched_nodes = []
+    for nid, node in rag_engine.nodes.items():
+        label = node.get("label", "").lower()
+        aliases = [a.lower() for a in node.get("aliases", [])]
+        category = node.get("category", "").lower()
+        
+        if label in jd_lower or any(a in jd_lower for a in aliases if len(a) > 2) or (category and category in jd_lower):
+            direct_matched_nodes.append(node)
 
-    matched_skills = [n["label"] for n in matching_nodes if n.get("type") == "SKILL"]
-    matched_techniques = [n["label"] for n in matching_nodes if n.get("type") == "TECHNIQUE"]
-    matched_projects = [n["label"] for n in matching_nodes if n.get("type") == "PROJECT"]
-    matched_metrics = [n["label"] for n in matching_nodes if n.get("type") == "METRIC"]
+    matched_skills = list({n["label"] for n in direct_matched_nodes if n.get("type") == "SKILL"})
+    matched_techniques = list({n["label"] for n in direct_matched_nodes if n.get("type") == "TECHNIQUE"})
+    matched_projects = list({n["label"] for n in direct_matched_nodes if n.get("type") == "PROJECT"})
+    matched_metrics = list({n["label"] for n in direct_matched_nodes if n.get("type") == "METRIC"})
 
-    base_score = 72
+    # Check if this is an off-domain / non-software job description
+    total_direct_matches = len(matched_skills) + len(matched_techniques) + len(matched_projects)
+    
+    if total_direct_matches == 0:
+        # Off-domain role (e.g. Accountant, Civil Engineer, Chef)
+        score = 25
+        return {
+            "fit_score_percentage": score,
+            "matched_skills": [],
+            "matched_techniques": [],
+            "relevant_projects": [],
+            "key_achievements": [],
+            "summary": f"This Job Description focuses on domains outside Muhammad Amaan's primary specialization. Amaan is an AI Systems Architect & Full-Stack AI Engineer (estimated fit: {score}%). He specializes in multi-agent systems, contrastive retrieval fine-tuning, and high-concurrency backends."
+        }
+
+    # Technical JD calculation
+    base_score = 70
     score = min(99, max(72, base_score + (len(matched_skills) * 4) + (len(matched_projects) * 5) + (len(matched_techniques) * 3)))
-
-    top_projects = matched_projects[:3] if matched_projects else ["CreatorsFlow", "ResMind", "Policy Red-Teaming"]
+    top_projects = matched_projects[:3] if matched_projects else ["CreatorsFlow", "Policy Red-Teaming", "ResMind"]
 
     return {
         "fit_score_percentage": score,
-        "matched_skills": matched_skills or ["Large Language Models & Agentic AI", "FastAPI & Backend Concurrency", "Model Fine-Tuning & Contrastive Learning", "PostgreSQL, Supabase & Pgvector"],
-        "matched_techniques": matched_techniques or ["Asyncio.Lock Mutex Concurrency Guard", "TurnSummarizer 99.27% Context Compression", "PyTorch Multiple Negatives Ranking Loss (MNRL)"],
+        "matched_skills": matched_skills or ["Large Language Models & Agentic AI", "FastAPI & Backend Concurrency"],
+        "matched_techniques": matched_techniques or ["Asyncio.Lock Mutex Concurrency Guard", "Hierarchical RAG"],
         "relevant_projects": top_projects,
-        "key_achievements": matched_metrics or ["0.9700 Retrieval Accuracy@1", "99.65% Network Intrusion Accuracy", "99.27% Token Compression"],
-        "summary": f"Muhammad Amaan exhibits a {score}% direct skill and architectural alignment with this Job Description. He brings production-proven 0-to-1 experience building multi-agent systems (Google ADK), high-concurrency FastAPI backends, and fine-tuning contrastive dense retrieval models."
+        "key_achievements": matched_metrics or ["0.9700 Retrieval Accuracy@1", "99.27% Token Compression", "<450ms Latency"],
+        "summary": f"Muhammad Amaan exhibits a {score}% direct skill and architectural alignment with this Job Description. He brings production-proven experience building multi-agent systems (Google ADK), high-concurrency FastAPI backends, and fine-tuning contrastive dense retrieval models."
     }
 
 def get_candidate_profile() -> Dict[str, Any]:

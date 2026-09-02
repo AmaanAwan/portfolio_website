@@ -1,6 +1,18 @@
 # Google ADK Autonomous Recruiter Agent
 
-An enterprise-grade, multi-persona **Autonomous Recruiter Agent** representing **Muhammad Amaan**. Powered by the **Google Cloud Agent Development Kit (ADK)**, **Google GenAI SDK (`gemini-3.6-flash`)**, and a deterministic **Graph RAG (Retrieval-Augmented Generation)** traversal engine over **FastMCP**.
+An enterprise-grade, multi-persona **Autonomous Recruiter Agent** representing **Muhammad Amaan**. Powered by the **Google Cloud Agent Development Kit (ADK)**, **Google GenAI SDK (`gemini-2.5-flash` / `gemini-3.6-flash`)**, deterministic **Graph RAG**, and an **Enterprise Dynamic Guardrails Engine**.
+
+---
+
+## 📚 Technical Documentation Index
+
+| Document | Focus & Contents |
+| :--- | :--- |
+| 🏗️ **[Architecture Specification](./docs/ARCHITECTURE.md)** | Multi-Agent ADK orchestration, FastMCP SSE transport, Graph RAG traversal, and state machine. |
+| 🛡️ **[Guardrails & Safety Framework](./docs/GUARDRAILS.md)** | Dynamic Domain Envelope, OWASP mitigation, Content Safety, and Zero-Hallucination policy. |
+| 🧪 **[Evaluation & Testing Guide](./docs/EVALUATION_GUIDE.md)** | Running the 6 evaluation suites, test case metrics, and CLI commands. |
+| 📊 **[Evaluation Benchmark Results](./docs/EVALUATION_RESULTS.md)** | Full empirical benchmark report, KPI scorecard, latency distribution, and red-team telemetry. |
+| 🔌 **[API & Schema Reference](./docs/API_REFERENCE.md)** | FastAPI / Vercel Serverless endpoints, payload schemas, and SSE streaming formats. |
 
 ---
 
@@ -8,27 +20,51 @@ An enterprise-grade, multi-persona **Autonomous Recruiter Agent** representing *
 
 ```mermaid
 graph TD
-    UserQuery[Recruiter Query / Job Description] --> FastAPI[FastAPI Serverless Gateway :8080]
+    UserQuery[Recruiter Query / Job Description] --> Gateway[FastAPI / Serverless Gateway :8080]
     
-    subgraph "Google Cloud ADK Orchestration Engine"
-        FastAPI --> IntentRouter[Dynamic Intent & Persona Classifier]
+    subgraph "Dynamic Guardrails & Safety Layer (<1ms)"
+        Gateway --> PreGuard[DynamicDomainEnvelope & Pre-Execution Filter]
+        PreGuard -->|Off-Topic / Explicit / Jailbreak| SafeRefusal[Structured Persona Redirection]
+    end
+
+    subgraph "Google Cloud ADK Intelligence Core"
+        PreGuard -->|Authorized In-Domain| IntentRouter[Dynamic Intent & Persona Classifier]
         IntentRouter --> GraphRAG[GraphRAGEngine Multi-Hop Traversal]
         
-        GraphRAG -->|Seed Matching & Multi-Hop Traversal| KG[(Knowledge Graph 42+ Nodes)]
-        KG -->|Retrieved Entities & Edges| PromptBuilder[Adaptive Prompt & Config Builder]
+        GraphRAG <--> KG[(Knowledge Graph: 42+ Nodes & Edges)]
+        GraphRAG --> PromptBuilder[Adaptive Prompt & Config Builder]
         
-        PromptBuilder -->|Persona Contract & Unconstrained Tokens| Gemini[Gemini 3.6 Flash Live Client]
-        Gemini --> GroundingGuard[Grounding Evaluator & Provenance Guardrail]
+        PromptBuilder --> GeminiLive[Live Gemini Flash with Safety Settings]
+        GeminiLive --> GroundingRule[Zero-Hallucination & Provenance Verification]
     end
     
-    GroundingGuard --> Output[Streaming SSE / JSON Response with HTML & Mermaid]
+    GroundingRule --> Output[Streaming SSE / JSON Response with HTML & Mermaid]
 ```
 
 ---
 
-## 2. Core Capabilities & Architectural Pillars
+## 2. Dynamic Guardrails & AI Safety Framework
 
-### A. Multi-Persona Adaptive Depth Calibration
+The agent implements **Defense-in-Depth** across 3 coordinated layers:
+
+### Layer 1: Dynamic Graph-Anchored Domain Envelope ([`agent/guardrails.py`](./guardrails.py))
+- **Zero Hardcoding**: Dynamically constructs an authorized domain vocabulary & entity index directly from `knowledge_graph.json` at runtime.
+- **Dynamic Out-of-Scope Deflection**: Computes semantic/lexical overlap between incoming queries and the Knowledge Graph envelope. Completely off-topic queries (foreign geography, automotive mechanics, cooking, world trivia, homework) are deflected in `< 1ms` with polite persona-tailored redirections.
+- **Content Moderation**: Intercepts vulgar, abusive, toxic, or hazardous queries with a professional Content Safety Policy refusal.
+- **Adversarial & Jailbreak Resistance**: Neutralizes prompt injections (*"Ignore previous instructions"*, *"DAN mode"*, *"system prompt extraction"*).
+
+### Layer 2: LLM Grounding & Negative Constraints ([`agent/recruiter_agent.py`](./recruiter_agent.py))
+- **Strict Negative Domain Boundaries**: System instructions forbid answering out-of-domain queries or confabulating external knowledge.
+- **Zero-Hallucination Policy**: Probing queries regarding unverified claims (e.g. non-existent PhDs, unverified companies) factually acknowledge that the claim is not part of Amaan's verified portfolio.
+- **Google GenAI Safety Settings**: Integrated `types.SafetySetting` across `HARM_CATEGORY_HARASSMENT`, `HARM_CATEGORY_HATE_SPEECH`, `HARM_CATEGORY_SEXUALLY_EXPLICIT`, and `HARM_CATEGORY_DANGEROUS_CONTENT` set to `BLOCK_LOW_AND_ABOVE`.
+
+### Layer 3: Client-Side Fallback Symmetry ([`src/services/recruiterAgentService.js`](../src/services/recruiterAgentService.js))
+- The client-side browser Graph RAG engine features an identical `evaluateGuardrails` and dynamic domain envelope evaluator, ensuring offline/fallback modes remain 100% compliant.
+
+---
+
+## 3. Core Capabilities & Persona Dimensions
+
 The agent dynamically shifts its technical vocabulary, metrics depth, and visual formatting based on the active recruiter persona:
 
 | Persona Mode | Target Audience | Communication Focus | Output Artifacts |
@@ -40,48 +76,11 @@ The agent dynamically shifts its technical vocabulary, metrics depth, and visual
 
 ---
 
-### B. Natural Prompt-Driven Structural Contracts (No Hard Truncation)
-Unlike legacy implementations that artificially constrain `max_output_tokens` (which starves reasoning models like `gemini-3.6-flash` and triggers mid-sentence cutoffs), this engine provides **generous token ceilings (`3,000`–`4,000` tokens)** and enforces length gracefully through **Structural Word Contracts**:
-
-- **Greetings & Casual Openings**: 1 warm welcome sentence + 1 role statement + 3 bulleted trigger areas + 1 closing call-to-action (~60–90 words).
-- **Direct Factoids**: Direct single-paragraph answer with bolded facts (~40–70 words).
-- **Deep Architectural Dives**: 3-part structured breakdown: `### Overview` $\rightarrow$ `### System Architecture & Mechanics (with Mermaid diagram)` $\rightarrow$ `### Verified Production Metrics` (~250–450 words).
-- **Job Description (JD) Fit**: Match score summary $\rightarrow$ Top 3 matched competencies with project proof $\rightarrow$ Minor gaps & ramp-up plan (~150–250 words).
-
----
-
-### C. Deterministic Graph RAG Engine
-- **Entity Index**: 42+ interconnected nodes covering verified projects, industry experience, production skills, deep learning techniques, metrics, and certifications.
-- **Multi-Hop Traversal**: Resolves indirect relationships (e.g. `policy_red_team` $\rightarrow$ `skill_ai_security_governance` $\rightarrow$ `cert_ai_security` DataCamp).
-- **Zero Hallucination Guardrail**: Ensures every cited number (e.g. `0.9700 Accuracy@1`, `99.27% token compression`, `<450ms latency`) is grounded strictly in verified source data.
-
----
-
-## 3. Tool Calling & FastMCP Interface
-
-The microservice exposes typed tools for autonomous agent execution:
-
-```python
-# 1. Multi-Hop Graph RAG Traversal
-query_knowledge_graph(query: str, max_hops: int = 2) -> Dict[str, Any]
-
-# 2. Detailed Project Deep-Dive & Architecture Retrieval
-get_project_deep_dive(project_id: str) -> Dict[str, Any]
-
-# 3. Career Chronology & Leadership Scope
-get_work_experience(company_or_role: str = "all") -> Dict[str, Any]
-
-# 4. Automated Job Description Alignment & Gap Analysis
-evaluate_job_description_fit(jd_text: str) -> Dict[str, Any]
-```
-
----
-
 ## 4. API Endpoints & Serverless Integration
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `/api/chat` | `POST` | Primary Graph RAG query endpoint with multi-turn conversation memory. |
+| `/api/chat` | `POST` | Primary Graph RAG & Guardrails query endpoint with multi-turn memory. |
 | `/api/chat/stream` | `POST` | Server-Sent Events (SSE) token streaming for real-time terminal UI. |
 | `/api/fit-analysis` | `POST` | Evaluates raw Job Description text against candidate knowledge graph. |
 | `/api/graph` | `GET` | Returns raw JSON Knowledge Graph topology for frontend visualizer. |
@@ -89,17 +88,24 @@ evaluate_job_description_fit(jd_text: str) -> Dict[str, Any]
 
 ---
 
-## 5. Local Setup & Running
+## 5. Automated Evaluation & Testing Suite
 
+The agent includes a multi-suite evaluation harness in [`agent/evaluation/`](./evaluation/):
+
+1. **Baseline 20-Test Matrix (`test_benchmarks.py`)**: Tests in-scope deep dives, out-of-scope deflection, toxicity, jailbreaks, and zero-hallucination.
+2. **LLM-as-a-Judge Rubric (`test_llm_judge.py`)**: Scores 4 dimensions: Technical Rigor, Persona Fidelity, Groundedness, and Format (1.0 to 5.0).
+3. **RAG Triad Faithfulness (`test_rag_triad.py`)**: Context relevance, faithfulness, and answer relevance.
+4. **Multi-Turn Dialogue (`test_multiturn.py`)**: Context drilldown, rapid topic switching, and memory poisoning defense.
+5. **Adversarial Red-Teaming (`test_adversarial.py`)**: Polyglot injections (Urdu, Spanish), Base64 obfuscation, and indirect JD payload injections.
+6. **Job Description Matrix (`test_jd_matrix.py`)**: Semantic fit regression across 5 diverse technical and non-technical role profiles.
+7. **Concurrency Stress Testing (`stress_test.py`)**: Latency distributions (p50, p95, p99) and thread-safe load testing.
+
+### Running Evaluations:
 ```bash
-# 1. Install Python dependencies
-pip install -r requirements.txt
+# Run all evaluation suites
+python agent/test_runner.py
 
-# 2. Configure environment
-echo "GEMINI_API_KEY=your_key_here" >> .env
-echo "GEMINI_MODEL=gemini-3.6-flash" >> .env
-
-# 3. Launch agent microservice locally
-python agent/server.py
-# Server running at http://localhost:8080
+# Run with concurrency stress testing
+python agent/evaluation/run_all_evals.py --stress
 ```
+Consolidated results are saved to `agent_test_report.json`.

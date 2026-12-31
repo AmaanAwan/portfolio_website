@@ -1,19 +1,35 @@
-import { Briefcase, Code, Users, Cpu, BookOpen, Sparkles, Calendar } from 'lucide-react'
+import { Briefcase, Code, Users, Cpu, BookOpen, Sparkles, Calendar, GraduationCap } from 'lucide-react'
 
 const TIMELINE_ENTRIES = [
   {
     roleTag: 'Founder & Venture Builder',
     icon: Briefcase,
     company: 'Agile & Metric',
-    period: 'Jun 2026 — Present | Remote',
+    period: 'Dec 2027 — Present | Remote',
     description:
       'Agile & Metric is my personal incubator and validation hub where I test hypotheses across AI automation, SaaS products, and autonomous workflow tooling. I rapid-prototype live MVPs to validate real market demand and user engagement.',
   },
   {
-    roleTag: 'Full-Stack AI Systems Engineer',
+    roleTag: 'Teaching Assistant (Lab Instructor)',
+    icon: GraduationCap,
+    company: 'COMSATS University Islamabad, Attock Campus',
+    period: 'Jan 2027 — Present | Onsite',
+    description:
+      'Serving in the role of Lab Instructor under the title of Teaching Assistant, conducting and teaching hands-on laboratory sessions, guiding undergraduate students through practical implementations, and evaluating lab coursework.',
+  },
+  {
+    roleTag: 'Computer Teacher (Senior Section)',
+    icon: BookOpen,
+    company: 'Fazaia Degree College, MRF, Kamra',
+    period: 'Oct 2026 — Nov 2026 | Remote',
+    description:
+      'Designed and delivered Senior Section (Grades 9 & 10) computer science curricula covering foundational programming, digital logic, and web development. Authored and administered technical assessments, practical evaluations, and diagnostic grading rubrics to measure student comprehension and enforce board-standard academic rigor across secondary cohorts.',
+  },
+  {
+    roleTag: 'Full-Stack AI Engineer',
     icon: Code,
     company: 'RezinX',
-    period: 'Mar 2026 — Present | Hybrid',
+    period: 'Mar 2026 — Sep 2026 | Remote',
     description:
       'Engineered and deployed the end-to-end cloud infrastructure of CreatorsFlow for independent content creators, translating user workflows into high-concurrency FastAPI endpoints, a responsive React (Vite, TypeScript) dashboard, and Supabase PostgreSQL schemas. Programmed modular Python REST APIs and integrated OAuth 2.0 flows across 6 social networks (YouTube, Meta, TikTok, X, Patreon, Shopify), solving OAuth token refresh race conditions using database-backed token stores with per-user-platform asyncio.Lock concurrency guards.',
   },

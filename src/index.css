@@ -55,10 +55,8 @@
 
 .radial-wave-bg-light {
   background: 
-    radial-gradient(circle at 50% 12%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
-    radial-gradient(circle at 85% 35%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 15% 65%, rgba(14, 165, 233, 0.05) 0%, transparent 45%);
-  animation: ambientLightGlow 14s ease-in-out infinite;
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.045) 0%, transparent 48%),
+    radial-gradient(circle at 90% 25%, rgba(99, 102, 241, 0.03) 0%, transparent 40%);
 }
 
 .concentric-rings-light {
@@ -124,33 +122,33 @@
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* === LIGHT GLASS CARDS & MICRO-LIFT ANIMATIONS === */
+/* === LIGHT GLASS CARDS & MINIMAL ELEVATION === */
 .glass-panel-light {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+              background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
 .glass-panel-light:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   background: #FFFFFF;
   border-color: #CBD5E1;
-  box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08), 0 8px 15px -6px rgba(16, 185, 129, 0.06);
+  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(15, 23, 42, 0.03);
 }
 
 .glass-pill-nav-light {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
 }
 
 /* === BUTTON SHIMMER & MICRO INTERACTION === */

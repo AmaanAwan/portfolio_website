@@ -417,13 +417,15 @@ graph TD
       agentResponse = `### Network Intrusion Detection System (ANN)
 
 Built on TensorFlow/Keras analyzing NSL-KDD packet headers. Applied Synthetic Minority Over-sampling (SMOTE) to balance rare attack vectors (DoR, Probe, R2L, U2R), achieving **99.65% classification accuracy** on unseen test traffic.`
-    } else if (qLower.includes('experience') || qLower.includes('career') || qLower.includes('rezinx') || qLower.includes('agile') || qLower.includes('zimli')) {
+    } else if (qLower.includes('experience') || qLower.includes('career') || qLower.includes('rezinx') || qLower.includes('agile') || qLower.includes('zimli') || qLower.includes('fazaia') || qLower.includes('teaching')) {
       agentResponse = `### Career Chronology & Engineering Roles
 
-1. **Agile & Metric** (*Founder & Venture Builder*, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
-2. **RezinX / CreatorsFlow** (*Lead Full-Stack AI Engineer*, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.
-3. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
-4. **GDG Campus Director** (2023–2026): Led 50 developers hosting nationwide AI workshops.`
+1. **Agile & Metric** (*Founder & Venture Builder*, Dec 2027–Present | Remote): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
+2. **COMSATS University Islamabad, Attock Campus** (*Teaching Assistant / Lab Instructor*, Jan 2027–Present | Onsite): Conducts and teaches hands-on laboratory sessions and evaluates undergraduate coursework.
+3. **Fazaia Degree College, MRF, Kamra** (*Computer Teacher — Senior Section*, Oct 2026–Nov 2026 | Remote): Designed and delivered Grades 9 & 10 CS curricula and board-standard technical assessments.
+4. **RezinX / CreatorsFlow** (*Full-Stack AI Engineer*, Mar 2026–Sep 2026 | Remote): Architected high-concurrency FastAPI backends, React 18 dashboards, and OAuth token sync.
+5. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025 | Remote): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
+6. **GDG Campus Director** (2023–2026): Led 50 developers hosting nationwide AI workshops.`
     } else if (qLower.includes('governance') || qLower.includes('risk') || qLower.includes('security') || qLower.includes('datacamp') || qLower.includes('compliance')) {
       agentResponse = `### AI Security, Governance & Risk Management
 

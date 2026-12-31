@@ -51,28 +51,14 @@ function App() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] relative overflow-hidden font-sans selection:bg-[#10B981] selection:text-white">
 
-      {/* Atmospheric Radial Background Waves */}
-      <div className="fixed inset-0 pointer-events-none z-0 concentric-rings-light radial-wave-bg-light" />
-
-      {/* Floating Sparkle / Star Accents */}
-      <div className="fixed top-24 left-[10%] text-[#10B981]/40 glowing-star-light pointer-events-none z-0 text-sm">
-        ✦
-      </div>
-      <div className="fixed top-40 right-[12%] text-[#6366F1]/35 glowing-star-delayed-light pointer-events-none z-0 text-sm">
-        ✨
-      </div>
-      <div className="fixed bottom-32 left-[6%] text-[#0284C7]/30 glowing-star-light pointer-events-none z-0 text-sm">
-        ✦
-      </div>
-      <div className="fixed bottom-20 right-[8%] text-[#10B981]/40 glowing-star-delayed-light pointer-events-none z-0 text-sm">
-        ✦
-      </div>
+      {/* Subtle Minimal Background Atmosphere */}
+      <div className="fixed inset-0 pointer-events-none z-0 radial-wave-bg-light" />
 
       {/* Sticky Top Floating Glass Nav Pill */}
-      <header className="sticky top-5 z-50 flex justify-center px-4 w-full">
-        <nav className="glass-pill-nav-light px-3 py-2 rounded-full flex items-center justify-between gap-1 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide shadow-md max-w-4xl w-full">
+      <header className="sticky top-4 z-50 flex justify-center px-4 w-full">
+        <nav className="glass-pill-nav-light px-2 py-1.5 rounded-full inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide w-fit max-w-full">
           
-          <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
             {navItems.map((item) => {
               const Icon = item.icon
               const isActive = currentView === item.id || (item.id === 'projects' && currentView === 'architectures')
@@ -81,13 +67,13 @@ function App() {
                   key={item.id}
                   id={`nav-${item.id}`}
                   onClick={() => navigate(item.id)}
-                  className={`flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#10B981] text-white shadow-sm font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                      ? 'bg-slate-900 text-white shadow-xs font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <Icon size={14} className={isActive ? 'text-white' : 'opacity-70'} />
+                  <Icon size={14} className={isActive ? 'text-emerald-400' : 'opacity-65'} />
                   <span>{item.label}</span>
                   {item.badge && (
                     <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
@@ -102,7 +88,7 @@ function App() {
           </div>
 
           {/* Nav Quick Social Links */}
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div className="hidden md:flex items-center gap-1 pl-2 ml-0.5 border-l border-slate-200/80">
             {socialLinks.map((link) => {
               const Icon = link.icon
               return (
@@ -112,9 +98,9 @@ function App() {
                   target="_blank"
                   rel="noreferrer"
                   title={link.name}
-                  className={`p-1.5 rounded-full text-slate-500 hover:bg-slate-100 transition-colors ${link.color}`}
+                  className={`p-1.5 rounded-full text-slate-400 hover:bg-slate-100 transition-colors ${link.color}`}
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                 </a>
               )
             })}
@@ -128,11 +114,11 @@ function App() {
         {renderView()}
       </main>
 
-      {/* Sleek Light Footer */}
-      <footer className="relative z-10 border-t border-slate-200 py-10 px-8 text-center text-xs font-mono text-slate-500 bg-white/50 backdrop-blur-md mt-16">
+      {/* Minimal Footer */}
+      <footer className="relative z-10 border-t border-slate-200/70 py-8 px-6 text-center text-xs font-mono text-slate-500 bg-white/70 backdrop-blur-md mt-16">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#10B981]" />
             <span className="font-semibold text-slate-700">MUHAMMAD AMAAN — AI &amp; ML SYSTEMS ENGINEER</span>
           </div>
 

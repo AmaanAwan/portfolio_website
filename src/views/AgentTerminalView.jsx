@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Sparkles, Send, Network, FileText, Bot, RefreshCw, CheckCircle2, Cpu } from 'lucide-react'
+import { Sparkles, Send, Network, FileText, RefreshCw, CheckCircle2, Cpu } from 'lucide-react'
 import { recruiterAgentService } from '../services/recruiterAgentService.js'
 import PersonaSelector from '../components/PersonaSelector.jsx'
 import GraphRagVisualizer from '../components/GraphRagVisualizer.jsx'
@@ -10,7 +10,7 @@ import MarkdownRenderer from '../components/MarkdownRenderer.jsx'
 
 const INITIAL_LOGS = [
   { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) & GenAI Engine [v2.6.0]...' },
-  { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 7 Projects, 5 Roles, 30+ Skills & Techniques' },
+  { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 7 Projects, 7 Roles, 30+ Skills & Techniques' },
   { type: 'system', text: 'Connected to Vercel Serverless / Google Cloud ADK API [/api/chat] • Default Persona: Founder' },
   { type: 'agent', persona: 'Founder', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent running in **Founder Mode** — focused on showing the real-world, 0-to-1 impact Amaan delivers from day one.\n\nAmaan is a rare force-multiplier engineer who ships production systems end-to-end: from **JurisAST** (a Microsoft Z3 neuro-symbolic AI security firewall with **100.0% safety recall**, **0.0% token overhead**, and **<5ms latency** across 11 global regulations) and **CreatorsFlow** (a live 6-platform SaaS & Financial OS), to **Policy Red-Teaming** (**99.27% LLM cost/token reduction**) and fine-tuned **SPECTER2** (**0.9700 Accuracy@1**).\n\nAsk me how Amaan can accelerate your roadmap, de-risk your AI infrastructure, or paste a Job Description to evaluate his fit!" },
 ]
@@ -76,43 +76,35 @@ export default function AgentTerminalView({ _onNavigate }) {
   }
 
   const kgData = recruiterAgentService.getKnowledgeGraph()
+  const showGraphTraceForPersona = currentPersona !== 'Founder' && currentPersona !== 'HR Partner'
 
   return (
-    <div className="view-enter min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8">
+    <div className="view-enter min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
 
-      {/* Top Serverless Status Banner */}
-      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-950 shadow-sm animate-fadeIn">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-2.5 w-2.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-          </span>
-          <div className="flex items-center gap-1.5 font-bold">
-            <Bot size={14} className="text-emerald-700" />
-            <span>GOOGLE ADK RECRUITER AGENT (VERCEL SERVERLESS ENGINE)</span>
-          </div>
-          <span className="hidden sm:inline text-slate-600">— Native Tool-Calling &amp; Graph RAG Active.</span>
+      {/* Minimal Serverless Status Strip */}
+      <div className="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-700 shadow-xs animate-fadeIn">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          <span className="font-semibold text-slate-900">Google ADK Recruiter Agent</span>
+          <span className="hidden sm:inline text-slate-400">•</span>
+          <span className="hidden sm:inline text-slate-500">Graph RAG &amp; Serverless Engine Active</span>
         </div>
         <button
           onClick={() => setIsSpecsModalOpen(true)}
-          className="px-3 py-1 rounded-lg bg-emerald-200/70 hover:bg-emerald-300/80 text-emerald-950 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+          className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5"
         >
           <Cpu size={12} />
-          <span>Architecture Specs</span>
+          <span>System Specs</span>
         </button>
       </div>
 
       {/* Header */}
-      <div className="text-center space-y-3 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono shadow-sm">
-          <Bot size={14} />
-          <span>GOOGLE AGENT DEVELOPMENT KIT (ADK) &amp; GENAI SDK ENGINE</span>
-        </div>
-        <h1 className="font-serif italic text-4xl sm:text-6xl text-slate-900 font-normal leading-tight">
+      <div className="text-center space-y-2.5 max-w-2xl mx-auto pt-2">
+        <h1 className="font-serif italic text-4xl sm:text-5xl text-slate-900 font-normal leading-tight">
           Autonomous Recruiter Agent
         </h1>
-        <p className="font-sans text-xs sm:text-sm text-slate-600">
-          Multi-Persona Graph RAG agent with autonomous tool calling, multi-hop entity reasoning, and real-time Job Description fit analysis.
+        <p className="font-sans text-sm text-slate-500">
+          Multi-persona AI recruiter with knowledge-graph grounding and instant Job Description fit analysis.
         </p>
       </div>
 
@@ -237,7 +229,7 @@ export default function AgentTerminalView({ _onNavigate }) {
                           Serverless API
                         </span>
                       )}
-                      {log.nodesVisitedCount > 0 && (
+                      {log.nodesVisitedCount > 0 && (log.persona || currentPersona) !== 'Founder' && (log.persona || currentPersona) !== 'HR Partner' && (
                         <span>Graph Traversal: {log.nodesVisitedCount} Nodes</span>
                       )}
                     </div>
@@ -252,8 +244,8 @@ export default function AgentTerminalView({ _onNavigate }) {
             </div>
           ))}
 
-          {/* Real-time Thought Process Trace */}
-          {latestTrace && latestTrace.length > 0 && (
+          {/* Real-time Thought Process Trace (hidden for Founder & HR Partner personas) */}
+          {showGraphTraceForPersona && latestTrace && latestTrace.length > 0 && (
             <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700 space-y-2 font-mono text-xs">
               <div className="text-emerald-400 font-bold flex items-center gap-2">
                 <Network size={14} />

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { FolderGit2, ArrowRight, Terminal, Sparkles, ExternalLink } from 'lucide-react'
+import { FolderGit2, ArrowRight, Terminal, ExternalLink } from 'lucide-react'
 import { LinkedinIcon, MailIcon, GithubIcon, InstagramIcon } from '../components/SocialIcons.jsx'
 
 const PERSONAS = [
@@ -94,10 +94,9 @@ export default function HomeView({ onNavigate }) {
       <div className="w-full max-w-4xl mx-auto text-center space-y-8">
 
         {/* Status Pill Badge */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-800 shadow-sm hover:border-emerald-300 transition-colors">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
-          <span className="w-2 h-2 rounded-full bg-[#10B981] -ml-5" />
-          <span className="font-semibold">Building High-Impact AI Infrastructure &amp; Products</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-slate-700 shadow-xs">
+          <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+          <span className="font-medium">Building High-Impact AI Infrastructure &amp; Products</span>
         </div>
 
         {/* Display Main Headline */}
@@ -114,13 +113,10 @@ export default function HomeView({ onNavigate }) {
         <TypewriterRotator />
 
         {/* High-Signal Thesis Statement */}
-        <div className="glass-panel-light p-6 sm:p-8 rounded-3xl text-left relative overflow-hidden border border-slate-200 shadow-sm bg-white">
-          <div className="absolute top-0 right-0 p-4 text-emerald-500/20 pointer-events-none">
-            <Sparkles size={40} />
-          </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#047857] mb-2 uppercase tracking-widest font-bold">
-            <span className="w-2 h-2 rounded-full bg-[#10B981]" />
-            // TECHNICAL THESIS &amp; PRODUCTION EXECUTION
+        <div className="glass-panel-light p-6 sm:p-8 rounded-2xl text-left relative overflow-hidden border border-slate-200 bg-white">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#047857] mb-2.5 uppercase tracking-widest font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+            Technical Thesis &amp; Execution
           </div>
           <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-700">
             I don&apos;t build generic LLM wrappers. I architect production-grade machine learning pipelines, custom bi-encoders, and resilient microservices. My work spans fine-tuning SPECTER2 to <strong className="text-slate-900 font-bold">0.9700 Accuracy@1</strong>, engineering <strong className="text-slate-900 font-bold">CreatorsFlow</strong> (live multi-platform SaaS with proactive OAuth token locking), and building <strong className="text-slate-900 font-bold">Google ADK Policy Red-Teaming</strong> agents with legal debate loops and <strong className="text-slate-900 font-bold">99.27% token reduction</strong>.

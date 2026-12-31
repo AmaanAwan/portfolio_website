@@ -167,16 +167,12 @@ export default function ArchitecturesView({ _onNavigate }) {
     <div className="view-enter min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
 
       {/* View Header */}
-      <div className="text-center space-y-4 max-w-3xl mx-auto pt-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-mono">
-          <Sparkles size={14} />
-          <span>VISUAL MERMAID DIAGRAMS &amp; SYSTEMS ARCHITECTURE</span>
-        </div>
-        <h1 className="font-serif italic text-4xl sm:text-6xl text-slate-900 font-normal leading-tight">
-          Featured Projects &amp; Architectures
+      <div className="text-center space-y-3 max-w-2xl mx-auto pt-2">
+        <h1 className="font-serif italic text-4xl sm:text-5xl text-slate-900 font-normal leading-tight">
+          Projects
         </h1>
-        <p className="font-sans text-sm sm:text-base text-slate-600 leading-relaxed">
-          Interactive Mermaid architecture diagrams, production case studies, and engineering trade-offs filtered by <span className="text-purple-700 font-semibold">Industry</span>, <span className="text-sky-700 font-semibold">Technology</span>, and <span className="text-amber-700 font-semibold">Techniques</span>.
+        <p className="font-sans text-sm sm:text-base text-slate-500 leading-relaxed">
+          Production systems, formal AI security frameworks, and ML architectures filtered by <span className="text-purple-700 font-medium">Industry</span>, <span className="text-sky-700 font-medium">Technology</span>, and <span className="text-amber-700 font-medium">Techniques</span>.
         </p>
 
         {/* Color Legend Bar & Custom Mermaid Playground Button */}
@@ -458,17 +454,17 @@ export default function ArchitecturesView({ _onNavigate }) {
               <article 
                 key={project.id}
                 id={`project-card-${project.id}`}
-                className={`glass-panel-light rounded-3xl p-6 sm:p-8 space-y-5 transition-all duration-300 relative overflow-hidden bg-white flex flex-col justify-between ${
-                  isCardExpanded ? 'lg:col-span-2 shadow-xl ring-2 ring-emerald-500/20' : 'lg:col-span-1 h-full hover:shadow-md'
+                className={`glass-panel-light rounded-2xl p-6 sm:p-7 space-y-5 transition-all duration-300 relative overflow-hidden bg-white flex flex-col justify-between ${
+                  isCardExpanded ? 'lg:col-span-2 shadow-lg ring-1 ring-emerald-500/20' : 'lg:col-span-1 h-full'
                 } ${
                   project.isFeatured
-                    ? 'border-2 border-emerald-500/50 shadow-lg shadow-emerald-500/5 ring-1 ring-emerald-400/30'
+                    ? 'border border-emerald-300/80'
                     : 'border border-slate-200 hover:border-slate-300'
                 }`}
               >
-                {/* Ambient Top Accent Bar for Flagships */}
+                {/* Subtle Top Accent Line for Flagships */}
                 {project.isFeatured && (
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500" />
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500" />
                 )}
 
                 <div className="space-y-4">
@@ -478,18 +474,15 @@ export default function ArchitecturesView({ _onNavigate }) {
                       {project.isFeatured && (
                         <span 
                           title="Featured Flagship Project"
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-mono font-bold shadow-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50/80 border border-amber-200/80 text-amber-700 text-xs font-mono font-semibold"
                         >
-                          <Star size={12} className="fill-amber-400 text-amber-500" />
+                          <Star size={11} className="fill-amber-400 text-amber-500" />
                           <span>Featured</span>
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                        </span>
-                        <StatusIcon size={13} />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-emerald-50/80 border border-emerald-200/80 text-emerald-800">
+                        <span className="inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                        <StatusIcon size={12} />
                         <span>{project.statusLabel}</span>
                       </span>
                     </div>

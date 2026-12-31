@@ -469,13 +469,15 @@ graph TD
         elif any(w in q for w in ["gdg", "lead", "community", "leadership", "event", "director"]):
             return "As **GDG Campus Director (2023–2026)**, Amaan led a cross-functional network of 50 team members. He conceptualized and hosted the nationwide *'For the Love of AI'* event series teaching rapid AI prototyping to hundreds of developers, and represented the campus at DevFest Islamabad, Peshawar, and Google I/O Extended."
 
-        elif any(w in q for w in ["experience", "career", "background", "company", "rezinx", "agile", "zimli"]):
+        elif any(w in q for w in ["experience", "career", "background", "company", "rezinx", "agile", "zimli", "comsats", "fazaia", "teaching"]):
             return """### Career Chronology & Engineering Roles
 
-1. **Agile & Metric** (*Founder & Venture Builder*, Jun 2026–Present): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
-2. **RezinX / CreatorsFlow** (*Lead Full-Stack AI Engineer*, Mar 2026–Present): Architected high-concurrency FastAPI backends, React 18/19 dashboards, and OAuth token sync.
-3. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
-4. **GDG Campus Director** (2023–2026): Directed 50 team members delivering nationwide AI workshops."""
+1. **Agile & Metric** (*Founder & Venture Builder*, Dec 2027–Present | Remote): Personal incubator rapid-prototyping AI SaaS and workflow tooling.
+2. **COMSATS University Islamabad, Attock Campus** (*Teaching Assistant / Lab Instructor*, Jan 2027–Present | Onsite): Conducts and teaches hands-on laboratory sessions and evaluates undergraduate coursework.
+3. **Fazaia Degree College, MRF, Kamra** (*Computer Teacher — Senior Section*, Oct 2026–Nov 2026 | Remote): Designed and delivered Grades 9 & 10 CS curricula (programming, digital logic, web dev) and diagnostic assessments.
+4. **RezinX / CreatorsFlow** (*Full-Stack AI Engineer*, Mar 2026–Sep 2026 | Remote): Architected high-concurrency FastAPI backends, React 18/19 dashboards, and OAuth token sync.
+5. **Zimli Technologies** (*AI Engineering Intern*, May 2025–Oct 2025 | Remote): Gemini RAG context-aware QA and K-Means Librosa audio emotion classification.
+6. **GDG Campus Director** (2023–2026): Directed 50 team members delivering nationwide AI workshops."""
 
         else:
             projects = [n['label'] for n in nodes if n.get('type') == 'PROJECT']

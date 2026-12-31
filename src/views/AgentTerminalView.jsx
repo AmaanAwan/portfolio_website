@@ -10,15 +10,15 @@ import MarkdownRenderer from '../components/MarkdownRenderer.jsx'
 
 const INITIAL_LOGS = [
   { type: 'system', text: 'Initializing Google Agent Development Kit (ADK) & GenAI Engine [v2.6.0]...' },
-  { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 6 Projects, 5 Roles, 25+ Skills & Techniques' },
-  { type: 'system', text: 'Connected to Vercel Serverless / Google Cloud ADK API [/api/chat]' },
-  { type: 'agent', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent powered by Google ADK, Gemini 3.6 Flash, and Graph RAG. Select a Recruiter Persona above, inspect the reconstructed Entity Graph, or ask me about his technical architectures, PyTorch fine-tuning, system concurrency, or availability!" },
+  { type: 'system', text: 'Loaded Reconstructed Graph RAG Index: 7 Projects, 5 Roles, 30+ Skills & Techniques' },
+  { type: 'system', text: 'Connected to Vercel Serverless / Google Cloud ADK API [/api/chat] • Default Persona: Founder' },
+  { type: 'agent', persona: 'Founder', text: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent running in **Founder Mode** — focused on showing the real-world, 0-to-1 impact Amaan delivers from day one.\n\nAmaan is a rare force-multiplier engineer who ships production systems end-to-end: from **JurisAST** (a Microsoft Z3 neuro-symbolic AI security firewall with **100.0% safety recall**, **0.0% token overhead**, and **<5ms latency** across 11 global regulations) and **CreatorsFlow** (a live 6-platform SaaS & Financial OS), to **Policy Red-Teaming** (**99.27% LLM cost/token reduction**) and fine-tuned **SPECTER2** (**0.9700 Accuracy@1**).\n\nAsk me how Amaan can accelerate your roadmap, de-risk your AI infrastructure, or paste a Job Description to evaluate his fit!" },
 ]
 
 export default function AgentTerminalView({ _onNavigate }) {
   const [logs, setLogs] = useState(INITIAL_LOGS)
   const [input, setInput] = useState('')
-  const [currentPersona, setCurrentPersona] = useState('Tech Lead')
+  const [currentPersona, setCurrentPersona] = useState('Founder')
   const [isProcessing, setIsProcessing] = useState(false)
   const [showGraph, setShowGraph] = useState(false)
   const [isJdModalOpen, setIsJdModalOpen] = useState(false)
@@ -160,11 +160,11 @@ export default function AgentTerminalView({ _onNavigate }) {
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
         <span className="text-slate-500 font-bold">Suggested Recruiter Prompts:</span>
         {[
+          'How impactful can Amaan be as a 0-to-1 AI engineer?',
+          'How does JurisAST formally verify AI agent security in <5ms?',
           'Explain Policy Red-Teaming multi-agent architecture',
           'How does CreatorsFlow handle OAuth concurrency & race conditions?',
           'What is his fine-tuned SPECTER2 retrieval accuracy?',
-          'Explain ResMind dual vector space architecture',
-          'Evaluate for 0-to-1 AI Systems Architect role',
           'Tell me about his GDG leadership & Agile & Metric incubator',
         ].map((prompt, i) => (
           <button

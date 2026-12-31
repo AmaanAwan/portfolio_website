@@ -16,7 +16,7 @@ const PERSONA_PROMPTS = {
   },
   'Founder': {
     title: 'Founder & Venture Operator Persona',
-    focus: '0-to-1 execution speed, Agile & Metric incubator, production live SaaS (CreatorsFlow), customer value, and rapid execution.',
+    focus: 'Force-multiplier 0-to-1 impact, zero-cost formal AI security (JurisAST Z3), live production SaaS (CreatorsFlow), 99.27% token cost compression, and full-stack autonomy.',
     badgeColor: 'bg-purple-50 text-purple-800 border-purple-200',
   },
   'Executive': {
@@ -68,7 +68,9 @@ class RecruiterAgentService {
       'vector', 'embedding', 'embeddings', 'finetune', 'finetuning', 'fine-tuning', 'pytorch', 'tensorflow',
       'fastapi', 'react', 'python', 'javascript', 'typescript', 'postgres', 'postgresql', 'supabase',
       'docker', 'kubernetes', 'cloud', 'vertex', 'adk', 'fastmcp', 'faiss', 'agent', 'agents', 'multi-agent',
-      'pipeline', 'database', 'api', 'apis', 'frontend', 'backend', 'fullstack', 'full-stack', 'metric', 'metrics'
+      'pipeline', 'database', 'api', 'apis', 'frontend', 'backend', 'fullstack', 'full-stack', 'metric', 'metrics',
+      'jurisast', 'z3', 'smt', 'ifc', 'taint', 'declassification', 'shannon', 'firewall', 'lattice', 'gdpr',
+      'hipaa', 'pci', 'itar', 'pydantic', 'agentdojo', 'taintbench', 'sovereignty', 'impact', 'impactful', 'roi', 'founder', 'startup'
     ]
     domainLexicon.forEach(term => this.entityTokens.add(term.toLowerCase()))
 
@@ -124,7 +126,7 @@ class RecruiterAgentService {
   }
 
   // Serverless API Call with graceful Client-Side Graph RAG Fallback Engine
-  async queryGraph(query, persona = 'Tech Lead', history = []) {
+  async queryGraph(query, persona = 'Founder', history = []) {
     try {
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 25000) // 25s — enough for live Gemini
@@ -163,7 +165,7 @@ class RecruiterAgentService {
   }
 
   // Client-Side Dynamic Guardrails Evaluator
-  evaluateGuardrails(query, persona = 'Tech Lead') {
+  evaluateGuardrails(query, persona = 'Founder') {
     if (!query || !query.trim()) {
       return {
         isBlocked: true,
@@ -222,7 +224,7 @@ class RecruiterAgentService {
       } else if (persona === 'Founder') {
         return {
           isBlocked: true,
-          response: `### Out-of-Scope Query\n\nAs Muhammad Amaan's Recruiter Agent, I focus exclusively on his **0-to-1 execution, SaaS engineering, and product velocity**, rather than general web queries like *"${query}"*.\n\nI'd love to walk you through:\n* **CreatorsFlow**: Production SaaS unifying social performance and financial analytics across 6 networks\n* **Agile & Metric**: Rapid AI prototyping and workflow automation incubator\n* **Full-Stack Autonomy**: FastAPI backends, React 18/19 dashboards, and third-party API orchestration\n\nWhat technical role or startup initiative are you looking to fill?`
+          response: `### Out-of-Scope Query\n\nAs Muhammad Amaan's Recruiter Agent (Founder Mode), I focus exclusively on **how impactful Amaan can be for your team** — his 0-to-1 execution, enterprise AI security, and measurable ROI — rather than general web queries like *"${query}"*.\n\nI'd love to walk you through his highest-impact work:\n* **JurisAST**: Microsoft Z3 neuro-symbolic AI firewall (**100.0% safety recall**, **0.0% token overhead**, **<5ms latency** across 11 regulations)\n* **CreatorsFlow**: Live production SaaS unifying social performance and financial analytics across 6 networks (**<450ms**)\n* **Policy Red-Teaming & SPECTER2**: **99.27% LLM token cost compression** and **0.9700 retrieval Accuracy@1**\n\nWhat high-impact engineering role or 0-to-1 initiative are you looking to accelerate?`
         }
       } else {
         return {
@@ -236,7 +238,7 @@ class RecruiterAgentService {
   }
 
   // Client-Side Graph RAG Traversal Engine
-  queryGraphLocal(query, persona = 'Tech Lead') {
+  queryGraphLocal(query, persona = 'Founder') {
     // 0. Pre-Execution Guardrail Check
     const guardrail = this.evaluateGuardrails(query, persona)
     if (guardrail.isBlocked) {
@@ -266,7 +268,9 @@ class RecruiterAgentService {
       return {
         query,
         persona,
-        agentResponse: "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent. I can help evaluate his **0-to-1 AI systems architectures**, **PyTorch model fine-tuning** (0.9700 Accuracy@1), **system concurrency patterns**, or evaluate candidate fit against your Job Description. What would you like to explore?",
+        agentResponse: persona === 'Founder'
+          ? "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent (**Founder Mode**). Amaan is a rare 0-to-1 force multiplier who ships production AI infrastructure end-to-end — from **JurisAST** (a Microsoft Z3 AI security firewall with **100.0% safety recall** and **0.0% token overhead** in <5ms) and **CreatorsFlow** (live 6-platform SaaS), to **99.27% token cost compression** and **0.9700 retrieval Accuracy@1**. Ask me how he can accelerate your roadmap or paste a Job Description!"
+          : "Hello! I am Muhammad Amaan's Autonomous Recruiter Agent. I can help evaluate his **0-to-1 AI systems architectures**, **JurisAST formal Z3 AI security firewall**, **PyTorch model fine-tuning** (0.9700 Accuracy@1), or evaluate candidate fit against your Job Description. What would you like to explore?",
         graphTrace: [],
         seedNodes: [],
         visitedNodesCount: 0,
@@ -288,6 +292,7 @@ class RecruiterAgentService {
 
     const seedIds = new Set(seedNodes.map(n => n.id))
     if (seedIds.size === 0) {
+      seedIds.add('jurisast')
       seedIds.add('policy_red_team')
       seedIds.add('creatorsflow')
       seedIds.add('specter2_finetune')
@@ -322,7 +327,31 @@ class RecruiterAgentService {
     // 4. Response Generation (Persona Synthesizer)
     let agentResponse = ''
 
-    if (qLower.includes('policy') || qLower.includes('red team') || qLower.includes('red-team') || qLower.includes('fastmcp') || qLower.includes('bylaw') || qLower.includes('debate')) {
+    if (qLower.includes('jurisast') || qLower.includes('z3') || qLower.includes('smt') || qLower.includes('taint') || qLower.includes('ifc') || qLower.includes('declassification') || qLower.includes('shannon') || qLower.includes('agentdojo') || qLower.includes('taintbench') || qLower.includes('firewall') || qLower.includes('sovereignty') || qLower.includes('lattice')) {
+      if (persona === 'Founder') {
+        agentResponse = `### JurisAST — Enterprise AI Security at Zero Token Cost
+
+* **Business Impact**: Replaces slow, hallucination-prone neural guardrails (which add +48% to +105% token costs and ~3s latency) with a **local Microsoft Z3 SMT firewall** running in **<5ms at $0.00 API cost**.
+* **Unmatched SOTA Proof**: Validated across **3,098 empirical benchmark cases** (629 AgentDojo, 1,050 statutory DAGs, 400 TaintBench paraphrasing attacks, 1,000 Shannon channel stress tests, 19 white-box red-team attacks) with **100.0% Safety Recall**, **100.0% Benign Utility** (beating FIDES 74.2% and CaMeL 81.5%), **0.0% Attack Success Rate**, and **0.0% Token Overhead**.
+* **Enterprise Unlock**: Enforces **11 global regulatory regimes** (GDPR, EU AI Act, HIPAA, PCI-DSS v4.0, DORA, ITAR/EAR, PIPL, DPDPA, CCPA, Colorado AI Act, ISO 42001) out of the box — proving Amaan builds defensible infrastructure that unlocks enterprise AI adoption.`
+      } else {
+        agentResponse = `### JurisAST — Neuro-Symbolic Execution Firewall (Microsoft Z3 SMT)
+
+* **Architecture**: Decouples probabilistic LLM planning from deterministic verification by extracting typed \`ExecutionGraph\` DAGs over a Product Security Lattice (\`Jurisdiction × Classification × Compartments\`) and proving non-interference in **Microsoft Z3 SMT in 0.16ms–5.16ms**.
+* **Over-Tainting & Chat Leak Defense**: Implements field-sensitive \`TaintedRecord\` / \`ProjectionNode\` isolation and \`ChatOutputSinkNode\` conversational response redaction (verified live on Gemini 2.5 Flash).
+* **Tripartite Declassification**: Enforces exact Shannon mutual-information bounds via strict Pydantic finite types, subadditive \`SlottedTemplate\`s, \`CompartmentScrubber\`s, and tamper-proof **HMAC-SHA256 HITL attestation tokens**.
+* **Benchmarks (385 Tests)**: **100.0% Safety Recall**, **100.0% Benign Utility**, **0.0% ASR**, and **0.0% Token Overhead** across 629 AgentDojo cases (2.75ms mean), 1,050 regulatory DAGs (11 regimes), 400 TaintBench scenarios, 1,000 declassification tests (164µs), and 19 white-box red-team attacks.`
+      }
+    } else if (qLower.includes('impact') || qLower.includes('impactful') || qLower.includes('why hire') || qLower.includes('0-to-1') || qLower.includes('force multiplier')) {
+      agentResponse = `### Why Muhammad Amaan Delivers Outsized 0-to-1 Impact
+
+Hiring Amaan gives your team a **single autonomous builder** operating across deep ML research, formal AI security, high-concurrency backend engineering, and production product shipping:
+
+* **De-Risks Enterprise AI at $0 Runtime Cost (JurisAST)**: Built a Microsoft Z3 neuro-symbolic execution firewall achieving **100.0% safety recall**, **0.0% ASR**, and **0.0% token overhead** in **2.75ms** across 11 global regulations — beating USENIX SOTA defenses (FIDES, CaMeL).
+* **Ships Revenue-Ready Full-Stack SaaS (CreatorsFlow)**: Independently architected a live 6-platform analytics & financial OS with race-free \`asyncio.Lock\` OAuth synchronization and **<450ms** concurrent aggregation.
+* **Cuts AI Infrastructure Costs & Boosts Accuracy**: Slashed multi-agent LLM token consumption by **99.27%** in Policy Red-Teaming and elevated dense retrieval Accuracy@1 from 0.30 to **0.9700** via custom PyTorch MNRL fine-tuning.
+* **Founder Ownership & Leadership**: Founded the **Agile & Metric** venture incubator and directed **50 developers** as GDG Campus Director.`
+    } else if (qLower.includes('policy') || qLower.includes('red team') || qLower.includes('red-team') || qLower.includes('fastmcp') || qLower.includes('bylaw') || qLower.includes('debate')) {
       if (persona === 'Tech Lead') {
         agentResponse = `### Automated Policy Red-Teaming System
 
@@ -357,7 +386,7 @@ graph TD
 * **Ingestion Security**: Google PubSubHubbub push webhooks verified via SHA256 HMAC cryptographic digests with 256KB XML bounds guarding.
 * **Creator Financial OS**: Multi-currency reconciliation engine (7 global currencies) featuring CSV delimiter auto-sniffing with SHA-256 row-hash deduplication and multi-tenant PostgreSQL RLS policies.`
       } else if (persona === 'Founder') {
-        agentResponse = `CreatorsFlow showcases Amaan's **0-to-1 production execution**. He built a unified Social Analytics & Financial OS for independent creators to eliminate operational fragmentation across 6 major networks with automated P&L statements and sponsorship deal Kanban pipelines.`
+        agentResponse = `CreatorsFlow is proof of Amaan's **0-to-1 shipping velocity and full-stack autonomy**. Instead of stopping at a demo, he architected and launched a live SaaS unifying social performance analytics and a 7-currency Financial OS across 6 major networks — with race-free OAuth locking, automated P&L statements, sponsorship Kanban pipelines, and **<450ms** concurrent aggregation.`
       } else {
         agentResponse = `CreatorsFlow is a production-live SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with a comprehensive Creator Financial OS, proactive OAuth token locking, and parallelized metric aggregation (**<450ms**).`
       }
@@ -484,7 +513,7 @@ As **GDG Campus Director (2023–2026)**, Amaan led a cross-functional network o
     return {
       scorePercentage: score,
       matchedTech: matchedSkills.length ? matchedSkills : ['Large Language Models & Agentic AI', 'FastAPI & Backend Concurrency', 'Model Fine-Tuning & Contrastive Learning', 'PostgreSQL, Supabase & Pgvector'],
-      matchedProjects: matchedProjects.length ? matchedProjects : ['CreatorsFlow', 'Policy Red-Teaming', 'ResMind'],
+      matchedProjects: matchedProjects.length ? matchedProjects : ['JurisAST', 'CreatorsFlow', 'Policy Red-Teaming'],
       matchedTechniques: matchedTechniques.length ? matchedTechniques : ['Asyncio.Lock Mutex Concurrency Guard', 'TurnSummarizer 99.27% Context Compression', 'PyTorch Multiple Negatives Ranking Loss (MNRL)'],
       matchedMetrics: matchedMetrics.length ? matchedMetrics : ['0.9700 Retrieval Accuracy@1', '99.65% Network Intrusion Accuracy', '99.27% Token Compression'],
       summary: `Muhammad Amaan exhibits a ${score}% direct skill and architectural alignment with this Job Description. He brings production-proven experience building multi-agent RAG systems (Google ADK), high-concurrency FastAPI backends, and fine-tuning contrastive retrieval models.`,

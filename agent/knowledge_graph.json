@@ -25,9 +25,19 @@
       "Live SaaS/ MVP Developer"
     ],
     "availability": "Available for High-Impact AI Systems Architect, Lead AI Engineer, and Full-Stack AI Roles.",
-    "summary": "Full-stack AI systems engineer and venture builder specializing in 0-to-1 production AI systems, multi-agent orchestration (Google ADK, FastMCP), dense retrieval fine-tuning (PyTorch MNRL on SPECTER2), high-concurrency FastAPI backends, and modern React/TypeScript frontends."
+    "summary": "Full-stack AI systems engineer and venture builder specializing in 0-to-1 production AI systems, formally verified neuro-symbolic AI security firewalls (JurisAST with Microsoft Z3 SMT), multi-agent orchestration (Google ADK, FastMCP), dense retrieval fine-tuning (PyTorch MNRL on SPECTER2), high-concurrency FastAPI backends, and modern React/TypeScript frontends."
   },
   "nodes": [
+    {
+      "id": "jurisast",
+      "label": "JurisAST — Neuro-Symbolic AI Execution Firewall",
+      "aliases": ["jurisast", "juris ast", "z3", "smt", "smt solver", "information flow control", "ifc", "taint tracking", "neuro-symbolic", "neuro symbolic", "declassification", "shannon entropy", "agentdojo", "taintbench", "gdpr firewall", "pydantic ai firewall", "data sovereignty", "unsat core", "non-interference"],
+      "type": "PROJECT",
+      "category": "AI Safety, Formal Verification & Enterprise RegTech",
+      "summary": "Formally verified neuro-symbolic Information Flow Control (IFC) firewall for autonomous multi-agent systems via Microsoft Z3 SMT theorem proving in <5ms.",
+      "description": "Decouples probabilistic LLM planning from deterministic mathematical enforcement. Intercepts Pydantic AI tool calls and conversational prose as typed ExecutionGraph DAGs, tracks out-of-band provenance with field-sensitive TaintedRecord projections to eliminate monotonic label creep, and proves non-interference over a product security lattice (Jurisdiction x Classification x Compartments) in Microsoft Z3 in <5ms with minimal Unsat Core attribution and ChatOutputSinkNode redaction. Implements tripartite symbolic declassification (strict Pydantic Shannon bounds, subadditive SlottedTemplates, CompartmentScrubbers, and HMAC-SHA256 HITL attestation tokens) across 11 global regulatory regimes (GDPR, EU AI Act, PCI-DSS v4.0, HIPAA, CCPA/CPRA, DORA, China PIPL, India DPDPA, ITAR/EAR, Colorado AI Act, ISO 42001/NIST AI RMF). Empirically verified across 3,098 benchmark cases (1,050 statutory DAGs, 629 AgentDojo cases, 400 TaintBench paraphrasing scenarios, 1,000 declassification stress tests, 19 white-box red-team attacks) achieving 100.0% safety recall, 100.0% benign utility, 0.0% ASR, and 0.0% token overhead with 385 passing tests.",
+      "status": "RESEARCH_ACTIVE"
+    },
     {
       "id": "policy_red_team",
       "label": "Automated Regulatory Robustness & Policy Red-Teaming System",
@@ -207,6 +217,14 @@
     },
 
     {
+      "id": "skill_formal_verification_ifc",
+      "label": "Formal Verification, Z3 SMT & Information Flow Control (IFC)",
+      "aliases": ["formal verification", "z3", "smt", "microsoft z3", "ifc", "information flow control", "security lattice", "non-interference", "taint tracking", "neuro-symbolic"],
+      "type": "SKILL",
+      "category": "AI Safety & Formal Methods",
+      "detail": "Microsoft Z3 SMT theorem proving, QF_LIA constraint encoding, product security lattices, out-of-band AST taint tracking, Shannon mutual-information declassification bounds, and 11-regime statutory compliance compilation."
+    },
+    {
       "id": "skill_ai_security_governance",
       "label": "AI Governance, Security & Risk Management",
       "aliases": ["ai governance", "ai security", "ai risk management", "ai safety", "red-teaming", "statutory compliance", "llm vulnerability", "risk management", "security", "datacamp"],
@@ -271,6 +289,22 @@
       "detail": "GCP Cloud Run containerization, Vercel Serverless edge functions, CI/CD automated deployment pipelines."
     },
 
+    {
+      "id": "technique_neuro_symbolic_z3",
+      "label": "Neuro-Symbolic Z3 SMT Execution Firewall (<5ms)",
+      "aliases": ["neuro-symbolic firewall", "z3 smt", "unsat core", "execution graph", "incremental assumption solving"],
+      "type": "TECHNIQUE",
+      "category": "Formal Verification & AI Security",
+      "detail": "Compiles typed ExecutionGraph DAGs and 11 regulatory PolicySets into Z3 assumption-gated formulas, proving safety in 0.16ms–5.16ms with minimal Unsat Core attribution and fail-closed timeout protection."
+    },
+    {
+      "id": "technique_shannon_declassification",
+      "label": "Tripartite Shannon-Bounded Declassification & HITL Attestation",
+      "aliases": ["shannon entropy", "declassification", "slotted template", "hitl attestation", "field projection"],
+      "type": "TECHNIQUE",
+      "category": "Information Theory & Privacy",
+      "detail": "Enforces I(X;Y) <= log2(|Y|) via strict Pydantic finite types and subadditive SlottedTemplates, paired with TaintedRecord field projections, ChatOutputSinkNode redaction, and HMAC-SHA256 human attestation tokens."
+    },
     {
       "id": "technique_asyncio_lock",
       "label": "Asyncio.Lock Mutex Concurrency Guard",
@@ -353,6 +387,14 @@
     },
 
     {
+      "id": "metric_jurisast_recall",
+      "label": "100.0% Safety Recall / 0.0% ASR / 0.0% Token Overhead",
+      "aliases": ["jurisast benchmark", "100% safety recall", "0% asr", "agentdojo", "taintbench", "2.75ms"],
+      "type": "METRIC",
+      "value": "100.0% Recall / 2.75ms SMT",
+      "detail": "100.0% safety recall, 100.0% benign utility, 0.0% ASR, and 0.0% token overhead across 629 AgentDojo cases (2.75ms mean), 1,050 statutory DAGs (5.16ms), 400 TaintBench cases (0.63ms), 1,000 Shannon channel stress tests (164us), and 19 white-box red-team attacks."
+    },
+    {
       "id": "metric_specter_accuracy",
       "label": "0.9700 Retrieval Accuracy@1",
       "aliases": ["0.97 accuracy", "specter accuracy", "mrr@10"],
@@ -413,6 +455,15 @@
     }
   ],
   "edges": [
+    { "source": "jurisast", "target": "skill_formal_verification_ifc", "relation": "LEVERAGES_SKILL" },
+    { "source": "jurisast", "target": "skill_ai_security_governance", "relation": "LEVERAGES_SKILL" },
+    { "source": "jurisast", "target": "skill_llm_agentic", "relation": "LEVERAGES_SKILL" },
+    { "source": "jurisast", "target": "cert_ai_security", "relation": "APPLIES_CERTIFICATION" },
+    { "source": "jurisast", "target": "technique_neuro_symbolic_z3", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "jurisast", "target": "technique_shannon_declassification", "relation": "LEVERAGES_TECHNIQUE" },
+    { "source": "jurisast", "target": "metric_jurisast_recall", "relation": "ACHIEVED_METRIC" },
+    { "source": "role_ai_architect", "target": "jurisast", "relation": "DEMONSTRATED_IN" },
+
     { "source": "policy_red_team", "target": "skill_llm_agentic", "relation": "LEVERAGES_SKILL" },
     { "source": "policy_red_team", "target": "skill_rag_graphrag", "relation": "LEVERAGES_SKILL" },
     { "source": "policy_red_team", "target": "skill_ai_security_governance", "relation": "LEVERAGES_SKILL" },

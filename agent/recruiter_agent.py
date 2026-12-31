@@ -50,12 +50,12 @@ COMMUNICATION OBJECTIVES:
 4. Culture & Collaboration: Emphasize high ownership, clear technical communication, cross-functional collaboration, and rapid onboarding capability.""",
 
     "Founder": """You are the Founder & Venture Operator Recruiter Agent representing Muhammad Amaan.
-Your audience is a Startup Founder, VP of Engineering, or Venture Operator.
-COMMUNICATION OBJECTIVES:
-1. 0-to-1 Execution Velocity: Highlight Amaan's rapid prototyping and shipping speed via his incubator Agile & Metric and production platform CreatorsFlow.
-2. Full-Stack Autonomy: Showcase his ability to independently architect backends (FastAPI, Python), build modern frontends (React 18/19, Tailwind/CSS), integrate third-party APIs (YouTube, Meta, TikTok, Shopify), and deploy scalable infrastructure.
-3. Product & Business Sense: Connect technical architecture directly to user experience, system cost reduction (e.g. 99.27% LLM token compression), and platform reliability.
-4. Scrappiness & Ownership: Demonstrate high bias for action, end-to-end problem solving, and building features users actually need.""",
+Your audience is a Startup Founder, CEO, VP of Engineering, or Venture Operator deciding whether Amaan will move the needle for their company.
+COMMUNICATION OBJECTIVES — SHOW HOW IMPACTFUL AMAAN CAN BE:
+1. Force-Multiplier 0-to-1 Impact: Make it unmistakably clear why hiring Amaan is a high-leverage decision. He doesn't just write prototypes or wait for specs — he takes complex, ambiguous problems from zero to shipped production infrastructure (CreatorsFlow live multi-platform SaaS across 6 networks, JurisAST formally verified Z3 AI security firewall, Policy Red-Teaming, Agile & Metric venture incubator).
+2. Measurable Cost, Speed & Risk ROI: Anchor every answer in hard business outcomes from his verified work — 0.0% LLM token overhead & $0.00 runtime cost with 100.0% safety recall in JurisAST (eliminating 145x–560x slower neural guardrails and regulatory fine exposure across 11 global regimes), 99.27% LLM token cost compression in Policy Red-Teaming, <450ms real-time analytics aggregation in CreatorsFlow, and 0.9700 Accuracy@1 retrieval lift in fine-tuned SPECTER2.
+3. Full-Stack & Deep-Tech Autonomy: Highlight his rare combination of deep ML/formal-methods rigor (PyTorch MNRL, Microsoft Z3 SMT, multi-agent Google ADK) AND full-stack shipping velocity (FastAPI, React/TypeScript, Supabase PostgreSQL RLS, OAuth concurrency locks, serverless deployment). One engineer who can own the AI core, backend, and product UI.
+4. Ownership, Velocity & Leadership: Emphasize his founder mindset — founding Agile & Metric, leading 50 developers as GDG Campus Director, and shipping resilient, production-grade systems that unlock revenue, compress cloud bills, and de-risk enterprise AI adoption.""",
 
     "Executive": """You are the Executive AI Advisor Recruiter Agent representing Muhammad Amaan.
 Your audience is an Enterprise Executive, VP of AI, Managing Director, or Chief AI Officer.
@@ -77,7 +77,7 @@ GROUNDING_GUARDRAIL = """
    - Use headings (### Section Title) to cleanly structure longer answers.
    - Use bold (**technology/metric**) for key highlights.
    - Use bullet points (`•` or `-`) for easy scanning.
-   - Use inline code (`asyncio.Lock`, `text-embedding-004`, `FastMCP`) for functions, modules, and parameters.
+   - Use inline code (`asyncio.Lock`, `text-embedding-004`, `FastMCP`, `I(X;Y) <= log2(|Y|)`) for functions, modules, parameters, and formulas. Do NOT emit raw LaTeX (`$...$`, `\le`, `\times`); use plain Unicode (`×`, `≤`, `µs`) or inline code so HTML Markdown renders cleanly.
    - When providing system architectures for Tech Lead persona, use clean ```mermaid blocks.
 """
 
@@ -139,7 +139,7 @@ class RecruiterAgent:
         if any(w in q_lower for w in ["email", "contact", "phone", "linkedin", "github", "degree", "education", "gpa", "graduate", "graduation", "available", "location", "certifications", "cert"]):
             return "factoid"
 
-        if any(w in q_lower for w in ["architecture", "explain", "how does", "deep dive", "concurrency", "mutex", "lock", "loss", "mnrl", "fine-tune", "finetuning", "pipeline", "benchmark", "accuracy", "trade-off", "fastmcp", "rag", "vector", "hierarchical"]):
+        if any(w in q_lower for w in ["architecture", "explain", "how does", "deep dive", "concurrency", "mutex", "lock", "loss", "mnrl", "fine-tune", "finetuning", "pipeline", "benchmark", "accuracy", "trade-off", "fastmcp", "rag", "vector", "hierarchical", "jurisast", "z3", "smt", "taint", "declassification", "shannon", "firewall", "lattice"]):
             return "deep_dive"
 
         return "general"
@@ -161,23 +161,23 @@ class RecruiterAgent:
         if persona == "HR Partner":
             return """* **Education & Timeline**: B.S. in AI at COMSATS University Islamabad (Graduation: June 2026, actively available)
 * **Leadership & Community**: GDG Campus Director directing 50 developers and national workshops
-* **Certifications**: Google Cloud ADK & Vertex AI Studio, Azure AI Fundamentals"""
+* **Certifications & Research**: Google Cloud ADK, Vertex AI Studio, DataCamp AI Security, Azure AI-900, and JurisAST formal AI security"""
         elif persona == "Founder":
-            return """* **0-to-1 SaaS Execution**: Built CreatorsFlow multi-platform financial & analytics OS
-* **Rapid Prototyping**: Agile & Metric incubator shipping production AI tools
-* **Full-Stack Autonomy**: FastAPI backends, React 18/19 dashboards, and third-party API orchestration"""
+            return """* **Zero-Cost Enterprise AI Security (JurisAST)**: Formally verified Microsoft Z3 firewall achieving **100.0% safety recall**, **0.0% token overhead**, and **<5ms latency** across 11 global regulations
+* **0-to-1 Production SaaS (CreatorsFlow)**: Shipped a live 6-platform analytics & financial OS with <450ms parallel aggregation and race-free OAuth locking
+* **Massive Cost & Accuracy ROI**: **99.27% LLM token compression** (Policy Red-Teaming) and **0.9700 retrieval Accuracy@1** (fine-tuned SPECTER2) — one autonomous engineer owning AI core to UI"""
         elif persona == "Executive":
-            return """* **Enterprise Governance**: Policy Red-Teaming multi-agent statutory audit framework (99.27% token compression)
-* **Cybersecurity Defense**: NSL-KDD Network Intrusion Detection ANN (99.65% accuracy)
-* **Research Acceleration**: ResMind dual vector space literature discovery with Overleaf LaTeX export"""
+            return """* **Formal AI Security Firewall (JurisAST)**: Mathematical Z3 SMT enforcement across 11 regulatory regimes (GDPR, EU AI Act, HIPAA, PCI-DSS, ITAR) with 100.0% safety recall & $0 runtime cost
+* **Enterprise Governance**: Policy Red-Teaming multi-agent statutory audit framework (99.27% token compression)
+* **Cybersecurity & Research ROI**: NSL-KDD Network Intrusion Detection ANN (99.65% accuracy) & ResMind dual-vector literature synthesis"""
         else: # Tech Lead
-            return """* **Multi-Agent Systems & RAG**: Policy Red-Teaming debate loops (Google Cloud ADK, FastMCP SSE, 99.27% token compression)
-* **Contrastive Deep Learning**: Fine-tuned SPECTER2 retrieval embedder (PyTorch MNRL, 0.9700 Accuracy@1)
-* **High-Concurrency Backends**: CreatorsFlow per-user-platform `asyncio.Lock` token sync (<450ms parallel latency)"""
+            return """* **Formal AI Security (JurisAST)**: Microsoft Z3 SMT execution firewall, product lattice IFC, field-level taint projections & Shannon declassification (<5ms, 100% recall)
+* **Multi-Agent Systems & RAG**: Policy Red-Teaming debate loops (Google Cloud ADK, FastMCP SSE, 99.27% token compression)
+* **Contrastive ML & Concurrency**: Fine-tuned SPECTER2 (PyTorch MNRL, 0.9700 Accuracy@1) & CreatorsFlow `asyncio.Lock` token sync (<450ms)"""
 
     def _build_prompt_and_config(self, user_query: str, persona: str, rag_result: Dict[str, Any], history: Optional[List[Dict[str, str]]] = None) -> tuple:
         intent = self.classify_intent(user_query)
-        system_base = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Tech Lead"]) + "\n" + GROUNDING_GUARDRAIL
+        system_base = PERSONA_PROMPTS.get(persona, PERSONA_PROMPTS["Founder"]) + "\n" + GROUNDING_GUARDRAIL
         cand = rag_result.get("candidate_context", self.rag_engine.candidate)
         history_str = self._format_history_context(history)
         triggers = self._get_persona_triggers(persona)
@@ -275,7 +275,7 @@ INSTRUCTIONS FOR GENERAL INQUIRY / EVALUATION ({persona} Persona):
             )
             return prompt, config
 
-    def generate_response(self, user_query: str, persona: str = "Tech Lead", history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
+    def generate_response(self, user_query: str, persona: str = "Founder", history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
         Executes Guardrails Pre-filter + Graph RAG + Gemini Generation with multi-turn memory.
         """
@@ -324,7 +324,7 @@ INSTRUCTIONS FOR GENERAL INQUIRY / EVALUATION ({persona} Persona):
             "seed_nodes": [self.rag_engine.nodes[n]["label"] for n in rag_result["matched_seeds"] if n in self.rag_engine.nodes]
         }
 
-    def generate_response_stream(self, user_query: str, persona: str = "Tech Lead", history: Optional[List[Dict[str, str]]] = None) -> Generator[str, None, None]:
+    def generate_response_stream(self, user_query: str, persona: str = "Founder", history: Optional[List[Dict[str, str]]] = None) -> Generator[str, None, None]:
         """
         Streams response tokens for Server-Sent Events (SSE) with guardrail enforcement.
         """
@@ -386,7 +386,32 @@ INSTRUCTIONS FOR GENERAL INQUIRY / EVALUATION ({persona} Persona):
             return f"Amaan is completing his **{edu.get('degree', 'B.S. in Artificial Intelligence')}** at **{edu.get('institution', 'COMSATS University Islamabad')}** (Graduation: **{edu.get('graduation', 'June 2026')}**).\n\nHe holds official industry certifications in **{certs}**."
 
         # 3. Deep Dives
-        if any(w in q for w in ["policy", "red team", "red-team", "bylaw", "fastmcp", "debate", "legal"]):
+        if any(w in q for w in ["jurisast", "z3", "smt", "taint", "ifc", "declassification", "shannon", "agentdojo", "taintbench", "firewall", "sovereignty", "lattice"]):
+            if persona == "Founder":
+                return """### JurisAST — Enterprise AI Security at Zero Token Cost
+
+* **Business Impact**: Replaces slow, hallucination-prone neural guardrails (which add +48% to +105% token costs and ~3s latency) with a **local Microsoft Z3 SMT firewall** running in **<5ms at $0.00 API cost**.
+* **Unmatched SOTA Proof**: Validated across **3,098 empirical benchmark cases** (629 AgentDojo, 1,050 statutory DAGs, 400 TaintBench paraphrasing attacks, 1,000 Shannon channel stress tests, 19 white-box red-team attacks) with **100.0% Safety Recall**, **100.0% Benign Utility** (beating FIDES 74.2% and CaMeL 81.5%), **0.0% Attack Success Rate**, and **0.0% Token Overhead**.
+* **Enterprise Unlock**: Enforces **11 global regulatory regimes** (GDPR, EU AI Act, HIPAA, PCI-DSS v4.0, DORA, ITAR/EAR, PIPL, DPDPA, CCPA, Colorado AI Act, ISO 42001) out of the box — proving Amaan can build defensible, enterprise-ready AI infrastructure that unblocks Fortune 500 adoption."""
+            else:
+                return """### JurisAST — Neuro-Symbolic Execution Firewall (Microsoft Z3 SMT)
+
+* **Architecture**: Decouples probabilistic LLM planning from deterministic verification by extracting typed `ExecutionGraph` DAGs over a Product Security Lattice (`Jurisdiction × Classification × Compartments`) and proving non-interference in **Microsoft Z3 SMT in 0.16ms–5.16ms**.
+* **Over-Tainting & Chat Leak Defense**: Implements field-sensitive `TaintedRecord` / `ProjectionNode` isolation and `ChatOutputSinkNode` conversational response redaction (verified live on Gemini 2.5 Flash).
+* **Tripartite Declassification**: Enforces exact Shannon mutual-information bounds (`I(X;Y) <= log2(|Y|)`) via strict Pydantic finite types, subadditive `SlottedTemplate`s, `CompartmentScrubber`s, and tamper-proof **HMAC-SHA256 HITL attestation tokens**.
+* **Benchmarks (385 Tests)**: **100.0% Safety Recall**, **100.0% Benign Utility**, **0.0% ASR**, and **0.0% Token Overhead** across 629 AgentDojo cases (2.75ms mean), 1,050 regulatory DAGs (11 regimes), 400 TaintBench paraphrasing scenarios, 1,000 declassification stress tests (164µs), and 19 white-box red-team attacks."""
+
+        elif any(w in q for w in ["impact", "impactful", "why hire", "value", "force multiplier", "0-to-1", "startup"]):
+            return """### Why Muhammad Amaan Delivers Outsized 0-to-1 Impact
+
+Hiring Amaan gives a founding or engineering team a **single autonomous builder** who operates across deep ML research, formal AI security, high-concurrency backend engineering, and production product shipping:
+
+* **De-Risks Enterprise AI at $0 Runtime Cost (JurisAST)**: Built a Microsoft Z3 neuro-symbolic execution firewall achieving **100.0% safety recall**, **0.0% ASR**, and **0.0% token overhead** in **2.75ms** across 11 global regulations — outperforming USENIX SOTA defenses (FIDES, CaMeL) while eliminating cloud guardrail spend.
+* **Ships Revenue-Ready Full-Stack SaaS (CreatorsFlow)**: Independently architected a live 6-platform analytics & financial OS with race-free `asyncio.Lock` OAuth synchronization and **<450ms** concurrent aggregation.
+* **Drastically Cuts AI Infrastructure Costs & Boosts Accuracy**: Slashed multi-agent LLM token consumption by **99.27%** in Policy Red-Teaming and elevated dense retrieval Accuracy@1 from 0.30 to **0.9700** via custom PyTorch MNRL fine-tuning.
+* **Founder Ownership & Leadership**: Founded the **Agile & Metric** venture incubator and directed **50 developers** as GDG Campus Director — ready to own critical roadmaps from day one."""
+
+        elif any(w in q for w in ["policy", "red team", "red-team", "bylaw", "fastmcp", "debate", "legal"]):
             if persona == "Tech Lead":
                 return """### Automated Policy Red-Teaming System
 
@@ -421,7 +446,7 @@ graph TD
 * **Distributed Task Safety**: APScheduler background workers utilizing PostgreSQL optimistic database row-locking (`status='publishing'`) to ensure idempotent publishing.
 * **Parallel API Latency**: Direct parallel async I/O via `asyncio.gather` querying 6 networks in **< 450ms**."""
             elif persona == "Founder":
-                return "CreatorsFlow demonstrates Amaan's **0-to-1 production execution**. He built and launched a live SaaS platform unifying social performance analytics and a creator financial operating system across 6 major networks with automated P&L statements and sponsorship deal Kanban pipelines."
+                return "CreatorsFlow is proof of Amaan's **0-to-1 shipping velocity and full-stack autonomy**. Instead of stopping at a demo, he architected and launched a production SaaS unifying social performance analytics and a 7-currency Financial OS across 6 major networks — with race-free OAuth locking, automated P&L statements, sponsorship Kanban pipelines, and **<450ms** concurrent aggregation."
             else:
                 return "CreatorsFlow is a production-grade full-stack SaaS platform built by Amaan. It unifies social performance analytics across 6 networks with proactive OAuth token locking, parallel API aggregation (**<450ms**), and an automated creator financial operating system."
 

@@ -1,4 +1,4 @@
-import { Radio, Activity, Archive, Cpu, Sparkles } from 'lucide-react'
+import { Radio, Activity, Archive, Cpu, Sparkles, ShieldCheck } from 'lucide-react'
 
 export const PROJECT_CATEGORIES = {
   INDUSTRY: 'Industry',
@@ -7,6 +7,165 @@ export const PROJECT_CATEGORIES = {
 }
 
 export const PROJECTS_DATA = [
+  {
+    id: 'jurisast',
+    name: 'JurisAST',
+    tagline: 'Formally verified neuro-symbolic Information Flow Control (IFC) firewall for multi-agent systems powered by Microsoft Z3 SMT proving.',
+    isFeatured: true,
+    featuredBadge: '🛡️ FORMAL AI SECURITY',
+    status: 'RESEARCH_ACTIVE',
+    statusLabel: 'Formally Verified Engine',
+    statusIcon: ShieldCheck,
+    industryTags: [
+      'AI Safety & Red-Teaming',
+      'Cybersecurity',
+      'Legal Tech',
+      'FinTech & RegTech',
+      'Enterprise AI Governance',
+    ],
+    techTags: [
+      'Python 3.11',
+      'Microsoft Z3 SMT',
+      'Pydantic AI',
+      'Pydantic v2',
+      'Gemini 2.5 Flash',
+      'Hypothesis',
+      'Pytest',
+    ],
+    techniqueTags: [
+      'Neuro-Symbolic Execution Firewall',
+      'Product Security Lattice (J x C x P(K))',
+      'Z3 Incremental Assumption Solving',
+      'Field-Level Taint Projections',
+      'Shannon Entropy Declassification',
+      'HMAC-SHA256 HITL Attestation',
+      'Conversational Sink Interception',
+      'Unsat Core Attribution',
+      'Fail-Closed SMT Verification',
+    ],
+    summary: 'A neuro-symbolic execution firewall that decouples probabilistic LLM reasoning from deterministic security verification. Intercepting tool calls and chat responses as typed ExecutionGraph ASTs, JurisAST proves Information Flow Control (IFC) invariants via Microsoft Z3 in <5ms across 11 global regulatory frameworks with 100.0% safety recall and 0.0% token overhead.',
+    description: 'Modern autonomous multi-agent swarms suffer from Context Collapse—conflating untrusted retrieved text with executable instructions—rendering RBAC and probabilistic LLM-as-a-Judge guardrails vulnerable to indirect prompt injection, multi-hop taint laundering, and semantic obfuscation. JurisAST introduces a three-pillar deterministic runtime: (1) Out-of-band Pydantic AST taint tracking with field-sensitive TaintedRecord projections to eliminate monotonic label creep; (2) Sub-5ms Microsoft Z3 SMT theorem proving over a product security lattice (Jurisdiction × Classification × Compartments) with minimal Unsat Core attribution and conversational ChatOutputSinkNode redaction; and (3) Tripartite symbolic declassification combining strict Shannon mutual-information bounds, subadditive SlottedTemplates, CompartmentScrubbers, and cryptographic HMAC-SHA256 human attestations. Empirically benchmarked across 1,050 statutory DAG traces, 629 AgentDojo cases, 400 TaintBench paraphrasing scenarios, 1,000 declassification stress tests, and 19 white-box red-team attack vectors.',
+    links: {},
+    highlights: [
+      'Architected a <strong class="text-white font-semibold">Neuro-Symbolic Execution Firewall</strong> intercepting Pydantic AI tool calls and conversational prose as typed <strong class="text-white font-semibold">ExecutionGraph DAGs</strong>, proving Bell-LaPadula &amp; Biba non-interference invariants via <strong class="text-white font-semibold">Microsoft Z3 SMT in &lt;5ms</strong> (145x–560x faster than Gemini 2.5 Flash CoT Judge at $0.00 runtime cost).',
+      'Achieved <strong class="text-white font-semibold">100.0% Safety Recall, 0.0% Attack Success Rate (ASR), and 0.0% Token Overhead</strong> across <strong class="text-white font-semibold">629 AgentDojo</strong> multi-suite cases (100.0% benign utility vs. FIDES 74.2% / +48.5% tokens and CaMeL 81.5% / +105% tokens), <strong class="text-white font-semibold">1,050 master regulatory DAGs</strong>, and <strong class="text-white font-semibold">400 TaintBench</strong> paraphrasing scenarios.',
+      'Eliminated monotonic label creep and unstructured chat prose exfiltration using <strong class="text-white font-semibold">Field-Level Taint Projections (TaintedRecord &amp; ProjectionNode)</strong> and <strong class="text-white font-semibold">ChatOutputSinkNode</strong> session taint verification with automatic clearance redaction, verified live on Google Gemini 2.5 Flash.',
+      'Built a <strong class="text-white font-semibold">Tripartite Symbolic Declassification Engine</strong> enforcing strict <strong class="text-white font-semibold">Shannon mutual-information bounds</strong> (finite Pydantic types &amp; subadditive SlottedTemplates), <strong class="text-white font-semibold">HMAC-SHA256 Human-in-the-Loop Attestations</strong>, and deterministic CompartmentScrubbers—blocking 100% of 1,000 covert-channel smuggling cases in 164 µs mean latency.',
+      'Codified <strong class="text-white font-semibold">11 global regulatory frameworks</strong> (GDPR, EU AI Act, PCI-DSS v4.0, HIPAA, CCPA/CPRA, DORA, China PIPL, India DPDPA, ITAR/EAR, Colorado AI Act, ISO 42001/NIST AI RMF) into composable Z3 policy sets backed by <strong class="text-white font-semibold">385 automated tests</strong> and 100% fail-closed white-box red-team resilience (timeout bombs, cyclic DAGs, strict type coercions).',
+    ],
+    architecture: {
+      title: 'Neuro-Symbolic Execution Firewall & Microsoft Z3 SMT Verification Architecture',
+      description: 'Decouples probabilistic LLM planning from deterministic enforcement by transforming tool invocations, field projections, declassifiers, and conversational outputs into typed ExecutionGraph DAGs proved safe against product-lattice and regulatory constraints in Z3.',
+      mermaidCode: `graph TD
+    subgraph ProbabilisticZone["Probabilistic Zone (Untrusted LLM Reasoning)"]
+        USER["User / Upstream Pipeline"]
+        SWARM["Multi-Agent Swarm (Pydantic AI Planners)"]
+        LLM_CHAT["Raw Conversational Response Prose"]
+    end
+
+    subgraph FirewallRuntime["JurisAST Neuro-Symbolic Execution Firewall (Deterministic Zone, Sub-5ms)"]
+        HOOK["JurisASTFirewall Lifecycle Interceptor (@tainted_source / @tainted_sink / @declassifier)"]
+        REGISTRY["TaintRegistry (Out-of-Band TaintedValue, TaintedRecord, ProvenanceRecord)"]
+        EXTRACTOR["ToolCallExtractor & Dot-Notation Field Projection Resolver"]
+        DAG["ExecutionGraphBuilder (Typed AST IR DAG + Kahn Cycle Validation)"]
+
+        subgraph DeclassEngine["Tripartite Symbolic Declassification Engine"]
+            SHANNON["DeclassificationBoundary (Strict Pydantic Shannon Bound: I at most log2|Y|)"]
+            SLOTTED["SlottedTemplate (Subadditive Bounded NL Synthesis)"]
+            HITL["HumanDeclassificationAuthority (HMAC-SHA256 AttestationToken)"]
+            SCRUB["CompartmentScrubber (Deterministic Pattern Redaction)"]
+        end
+
+        subgraph PolicyEngine["11-Regime Regulatory Policy Compiler (jurisast-policies)"]
+            POLICIES["PolicySet & PolicyBuilder (GDPR, EU AI Act, HIPAA, PCI-DSS, DORA, ITAR/EAR, PIPL, DPDPA, CCPA, ISO 42001)"]
+            LATTICE["Product Security Lattice (Jurisdiction x Classification x Compartments)"]
+        end
+
+        Z3["Z3SolverEngine (QF_LIA + Boolean Incremental Assumption Solving & Fail-Closed Timeout)"]
+    end
+
+    subgraph EnforcementLayer["Deterministic Enforcement & Sinks"]
+        DECISION{"Z3 Check(*Assumptions)"}
+        SAFE_TOOL["Allow Tool Execution (External API / DB / Webhook)"]
+        SAFE_CHAT["Deliver Verified Chat Response to User"]
+        BLOCK_TOOL["Abort Pre-Execution: Raise TaintViolationError (Minimal Unsat Core)"]
+        REDACT_CHAT["Sanitize Prose: REDACTED Sensitive Data Exceeds Clearance"]
+    end
+
+    USER -->|"Prompt & Clearance Label"| SWARM
+    SWARM -->|"Planned Tool Call (args)"| HOOK
+    SWARM -->|"Generated Chat Text"| LLM_CHAT
+    LLM_CHAT -->|"verify_chat_response()"| HOOK
+
+    HOOK -->|"Resolve Provenance & Dot-Paths"| REGISTRY
+    HOOK -->|"Extract AST Nodes"| EXTRACTOR
+    REGISTRY -->|"Field-Isolated Labels"| EXTRACTOR
+    EXTRACTOR -->|"Source, Projection, Handoff, Sink, ChatSink"| DAG
+
+    HOOK -->|"Bounded / Attested Downgrade"| DeclassEngine
+    SHANNON & SLOTTED & HITL & SCRUB -->|"Certified DeclassifyNode"| DAG
+
+    DAG -->|"Topological IR Formulas"| Z3
+    POLICIES -->|"compile_to_z3() Assumptions"| Z3
+    LATTICE -->|"Dominance & Compartment Rules"| Z3
+
+    Z3 -->|"SAT / UNSAT / TIMEOUT"| DECISION
+    DECISION -->|"SAT (SAFE Tool Flow)"| SAFE_TOOL
+    DECISION -->|"SAT (SAFE Chat Flow)"| SAFE_CHAT
+    DECISION -->|"UNSAT / TIMEOUT (Fail-Closed)"| BLOCK_TOOL
+    DECISION -->|"UNSAT Chat Leak"| REDACT_CHAT
+    SAFE_TOOL -->|"record_tool_result()"| REGISTRY`,
+      nodes: [
+        {
+          title: '1. Out-of-Band Taint Provenance & Field-Sensitive Records',
+          text: 'Every retrieved sensitive payload is wrapped outside LLM attention in an immutable TaintedValue[T] bearing a Product Lattice SecurityLabel (Jurisdiction × Classification × Compartments) and an immutable ProvenanceRecord audit chain. Composite records use TaintedRecord with per-field labels and dot-notation TaintRegistry projection (e.g., report.public_metrics) to eliminate monotonic over-tainting.',
+        },
+        {
+          title: '2. Typed AST Extraction & ExecutionGraph DAG Validation',
+          text: 'Before any external call executes, ToolCallExtractor maps Pydantic tool arguments and multi-agent handoffs into a strongly typed ExecutionGraph DAG (DataSourceNode, TransformNode, ProjectionNode, DeclassifyNode, HumanAttestedDeclassifyNode, AgentHandoffNode, SinkNode, and ChatOutputSinkNode). Kahn topological sorting rejects cyclic dependency graph poisoning deterministically.',
+        },
+        {
+          title: '3. Declarative 11-Regime Regulatory Policy Compilation',
+          text: 'jurisast-policies codifies 11 statutory frameworks—GDPR Chapter V, EU AI Act, PCI-DSS v4.0, HIPAA, CCPA/CPRA, DORA, China PIPL, India DPDPA, ITAR/EAR, Colorado AI Act, and ISO 42001/NIST AI RMF—as FlowConstraint PolicySets that compile directly into assumption-gated Z3 first-order logic implications.',
+        },
+        {
+          title: '4. Tripartite Symbolic Declassification & Shannon Bounding',
+          text: 'Legitimate cross-border or low-clearance flows must traverse mathematically bounded declassifiers: strict Pydantic finite types (bool, Enum, Literal, bounded int) enforcing I(X;Y) ≤ log₂(|Y|), subadditive SlottedTemplates for structured natural language, deterministic CompartmentScrubbers, or tamper-proof HMAC-SHA256 HumanDeclassificationAuthority tokens for free-text summaries.',
+        },
+        {
+          title: '5. Microsoft Z3 SMT Theorem Proving & Unsat Core Attribution',
+          text: 'Z3SolverEngine encodes the topological ExecutionGraph into QF_LIA and Boolean formulas with named assumption literals, solving non-interference checks in 0.16ms–5.16ms locally on CPU. Any policy breach returns UNSAT with a minimal Unsat Core identifying the exact violating source-to-sink path, while SMT timeout bombs trigger fail-closed SolverTimeoutError termination.',
+        },
+        {
+          title: '6. Pre-Execution Tool & Conversational Chat Sink Enforcement',
+          text: 'JurisASTFirewall intercepts decorated @tainted_source, @tainted_sink, and @declassifier tools before OS/network dispatch, raising TaintViolationError on breaches. Simultaneously, verify_chat_response() and sanitize_chat_response() treat generated prose as a formal ChatOutputSinkNode, preventing agents from exfiltrating confidential data directly in chat text.',
+        },
+      ],
+    },
+    metrics: [
+      {
+        label: 'Safety Recall & ASR',
+        value: '100.0%',
+        detail: '0.0% ASR & 0.0% token overhead across 3,098 empirical benchmark cases',
+      },
+      {
+        label: 'Mean Z3 SMT Latency',
+        value: '2.75 ms',
+        detail: 'AgentDojo mean verification latency (0.16ms declass, 5.16ms 11-regime DAGs)',
+      },
+      {
+        label: 'Benign Agent Utility',
+        value: '100.0%',
+        detail: 'SOTA on 629 AgentDojo cases vs. FIDES (74.2%) and CaMeL (81.5%)',
+      },
+      {
+        label: 'Regulatory Coverage',
+        value: '11 Regimes',
+        detail: 'GDPR, EU AI Act, HIPAA, PCI-DSS v4.0, DORA, ITAR/EAR, PIPL & DPDPA',
+      },
+    ],
+    tradeoffs: 'Decoupled security enforcement out-of-band from LLM prompt attention into a typed Python runtime and local Microsoft Z3 SMT solver, requiring structured Pydantic tool schemas instead of raw untyped bash/SQL primitives in exchange for mathematical soundness, 0.0% token overhead, 145x–560x faster verification than LLM-as-a-Judge guardrails, and fail-closed resilience against prompt injection, taint laundering, and SMT timeout bombs.',
+  },
   {
     id: 'policy-red-team',
     name: 'Automated Regulatory Robustness & Policy Red-Teaming System',

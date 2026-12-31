@@ -102,7 +102,7 @@ class GraphRAGEngine:
 
         # If no seeds matched for a non-greeting query, fall back to core project nodes
         if not matched_node_ids:
-            matched_node_ids = {"policy_red_team", "creatorsflow", "specter2_finetune", "resmind"}
+            matched_node_ids = {"jurisast", "policy_red_team", "creatorsflow", "specter2_finetune", "resmind"}
 
         # Multi-hop traversal
         visited = set(matched_node_ids)
@@ -148,7 +148,7 @@ class GraphRAGEngine:
             "candidate_context": self.candidate
         }
 
-    def format_context_for_prompt(self, rag_result: Dict[str, Any], persona: str = "Tech Lead") -> str:
+    def format_context_for_prompt(self, rag_result: Dict[str, Any], persona: str = "Founder") -> str:
         """
         Formats retrieved graph nodes into a structured context string for Gemini models.
         """

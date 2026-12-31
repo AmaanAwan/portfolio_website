@@ -35,7 +35,7 @@ function App() {
 
   const navItems = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'projects', label: 'Projects & Architectures', icon: FolderGit2 },
+    { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'experience', label: 'Experience', icon: Briefcase },
     { id: 'education', label: 'Edu & Skills', icon: GraduationCap },
     { id: 'terminal', label: 'Recruiter Agent', icon: Terminal },

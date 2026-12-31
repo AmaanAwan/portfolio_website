@@ -31,7 +31,7 @@ agent = RecruiterAgent()
 
 class ChatRequest(BaseModel):
     query: str
-    persona: Optional[str] = "Tech Lead"
+    persona: Optional[str] = "Founder"
     history: Optional[list] = []
 
 class JdFitRequest(BaseModel):

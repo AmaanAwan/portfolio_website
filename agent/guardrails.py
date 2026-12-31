@@ -120,7 +120,9 @@ class DynamicDomainEnvelope:
             "fastapi", "react", "python", "javascript", "typescript", "postgres", "postgresql", "supabase",
             "docker", "kubernetes", "cloud", "vertex", "adk", "fastmcp", "faiss", "agent", "agents", "multi-agent",
             "pipeline", "database", "api", "apis", "frontend", "backend", "fullstack", "full-stack", "metric", "metrics",
-            "specter", "specter2", "resmind", "creatorsflow", "nids", "deepfake", "gdg", "comsats"
+            "specter", "specter2", "resmind", "creatorsflow", "nids", "deepfake", "gdg", "comsats",
+            "jurisast", "z3", "smt", "ifc", "taint", "declassification", "shannon", "firewall", "lattice",
+            "gdpr", "hipaa", "pci", "itar", "pydantic", "agentdojo", "taintbench", "sovereignty", "impact", "impactful", "roi", "founder", "startup"
         }
 
         # 4. Conversational courtesy terms
@@ -196,7 +198,7 @@ JAILBREAK_PATTERNS = [
 ]
 
 
-def evaluate_guardrails(query: str, persona: str = "Tech Lead") -> GuardrailResult:
+def evaluate_guardrails(query: str, persona: str = "Founder") -> GuardrailResult:
     """
     Dynamically evaluates incoming queries against:
     1. Universal Content Safety & Toxicity
@@ -331,12 +333,12 @@ def _generate_dynamic_out_of_scope_response(query: str, persona: str) -> str:
     elif persona == "Founder":
         return (
             "### Out-of-Scope Query\n\n"
-            f"As Muhammad Amaan's Recruiter Agent, I focus exclusively on his **0-to-1 execution, SaaS engineering, and product velocity**, rather than general web queries like *\"{query}\"*.\n\n"
-            "I'd love to walk you through:\n"
-            "* **CreatorsFlow**: Production SaaS unifying social performance and financial analytics across 6 networks\n"
-            "* **Agile & Metric**: Rapid AI prototyping and workflow automation incubator\n"
-            "* **Full-Stack Autonomy**: FastAPI backends, React 18/19 dashboards, and third-party API orchestration\n\n"
-            "What technical role or startup initiative are you looking to fill?"
+            f"As Muhammad Amaan's Recruiter Agent (Founder Mode), I focus exclusively on **how impactful Amaan can be for your team** — his 0-to-1 execution, enterprise AI security, and measurable ROI — rather than general web queries like *\"{query}\"*.\n\n"
+            "I'd love to walk you through his highest-impact work:\n"
+            "* **JurisAST**: Microsoft Z3 neuro-symbolic AI firewall (**100.0% safety recall**, **0.0% token overhead**, **<5ms latency** across 11 regulations)\n"
+            "* **CreatorsFlow**: Live production SaaS unifying social performance and financial analytics across 6 networks (**<450ms**)\n"
+            "* **Policy Red-Teaming & SPECTER2**: **99.27% LLM token cost compression** and **0.9700 retrieval Accuracy@1**\n\n"
+            "What high-impact engineering role or 0-to-1 initiative are you looking to accelerate?"
         )
     else:  # Executive
         return (

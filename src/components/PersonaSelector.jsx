@@ -2,11 +2,18 @@ import { UserCheck, ShieldCheck, Zap, Award } from 'lucide-react'
 
 const PERSONA_CONFIGS = [
   {
+    id: 'Founder',
+    label: 'Founder / VP Product',
+    icon: Zap,
+    color: 'border-purple-300 text-purple-900 bg-purple-50',
+    desc: 'High-impact 0-to-1 execution, shipping live SaaS, cost & risk ROI',
+  },
+  {
     id: 'Tech Lead',
     label: 'Tech Lead / Architect',
     icon: ShieldCheck,
     color: 'border-emerald-300 text-emerald-900 bg-emerald-50',
-    desc: 'Deep-dive trade-offs, concurrency locks, PyTorch MNRL & metrics',
+    desc: 'Deep-dive trade-offs, Z3 SMT proofs, concurrency locks & PyTorch MNRL',
   },
   {
     id: 'HR Partner',
@@ -16,18 +23,11 @@ const PERSONA_CONFIGS = [
     desc: 'GDG leadership, education, soft skills & availability',
   },
   {
-    id: 'Founder',
-    label: 'Founder / VP Product',
-    icon: Zap,
-    color: 'border-purple-300 text-purple-900 bg-purple-50',
-    desc: '0-to-1 execution speed, live SaaS, MRR parsing & business impact',
-  },
-  {
     id: 'Executive',
     label: 'Executive AI Director',
     icon: Award,
     color: 'border-amber-300 text-amber-900 bg-amber-50',
-    desc: 'Strategic RAG vision, cybersecurity risk & ROI',
+    desc: 'Enterprise AI governance, compliance firewalls & strategic ROI',
   },
 ]
 

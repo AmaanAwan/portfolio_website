@@ -29,7 +29,7 @@ def get_project_deep_dive(project_id: str) -> Dict[str, Any]:
     Retrieves full architectural breakdown, code mechanics, metrics, and repo links for a specific project.
 
     Args:
-        project_id: Unique slug of the project ('policy_red_team', 'creatorsflow', 'specter2_finetune', 'resmind', 'deepfake_detector', 'nids_ann')
+        project_id: Unique slug of the project ('jurisast', 'policy_red_team', 'creatorsflow', 'specter2_finetune', 'resmind', 'deepfake_detector', 'nids_ann')
 
     Returns:
         Dictionary with project details, linked techniques, technologies, and achievements.
@@ -44,7 +44,7 @@ def get_project_deep_dive(project_id: str) -> Dict[str, Any]:
                 break
 
     if not node:
-        return {"error": f"Project '{project_id}' not found. Available projects: policy_red_team, creatorsflow, specter2_finetune, resmind, deepfake_detector, nids_ann"}
+        return {"error": f"Project '{project_id}' not found. Available projects: jurisast, policy_red_team, creatorsflow, specter2_finetune, resmind, deepfake_detector, nids_ann"}
 
     connected_skills = []
     connected_techniques = []
@@ -135,7 +135,7 @@ def evaluate_job_description_fit(jd_text: str) -> Dict[str, Any]:
     # Technical JD calculation
     base_score = 70
     score = min(99, max(72, base_score + (len(matched_skills) * 4) + (len(matched_projects) * 5) + (len(matched_techniques) * 3)))
-    top_projects = matched_projects[:3] if matched_projects else ["CreatorsFlow", "Policy Red-Teaming", "ResMind"]
+    top_projects = matched_projects[:3] if matched_projects else ["JurisAST", "CreatorsFlow", "Policy Red-Teaming"]
 
     return {
         "fit_score_percentage": score,

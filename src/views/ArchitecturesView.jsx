@@ -70,11 +70,11 @@ export default function ArchitecturesView({ _onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [isFilterExpanded, setIsFilterExpanded] = useState(false)
   
-  // Project Exclusive Accordion Expanded State
-  const [expandedProjectId, setExpandedProjectId] = useState('policy-red-team')
+  // Project Exclusive Accordion Expanded State (all cards collapsed by default)
+  const [expandedProjectId, setExpandedProjectId] = useState(null)
 
   // Inner Architecture Sub-Accordion state
-  const [expandedArchitectures, setExpandedArchitectures] = useState({ 'policy-red-team': true, creatorsflow: true })
+  const [expandedArchitectures, setExpandedArchitectures] = useState({ jurisast: true, 'policy-red-team': true, creatorsflow: true })
 
   // Active Interactive Architecture Node State
   const [activeNodeMap, setActiveNodeMap] = useState({})

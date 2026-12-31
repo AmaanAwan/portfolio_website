@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import mermaid from 'mermaid'
-import { Copy, Check, AlertTriangle, Code } from 'lucide-react'
+import { Copy, Check, AlertTriangle, Code, RefreshCw } from 'lucide-react'
 
 // Configure mermaid default settings for clean rendering
 mermaid.initialize({
@@ -117,12 +117,32 @@ export default function MermaidDiagram({ chart, id = 'mermaid-diagram' }) {
       )}
 
       {error ? (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono text-xs flex items-start gap-3">
-          <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold block mb-1">Mermaid Syntax Error</span>
-            <span className="opacity-90">{error}</span>
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono text-xs flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold block mb-1">
+                {/dynamically imported module|module script/i.test(error)
+                  ? 'Diagram Bundle Out of Date'
+                  : 'Mermaid Syntax Error'}
+              </span>
+              <span className="opacity-90">
+                {/dynamically imported module|module script/i.test(error)
+                  ? 'A newer version of the site was deployed while this tab was open. Reload to load the latest diagram bundle.'
+                  : error}
+              </span>
+            </div>
           </div>
+          {/dynamically imported module|module script/i.test(error) && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-sans font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <RefreshCw size={12} />
+              <span>Reload</span>
+            </button>
+          )}
         </div>
       ) : svgContent ? (
         <div

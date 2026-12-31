@@ -73,8 +73,8 @@ export default function ArchitecturesView({ _onNavigate }) {
   // Project Exclusive Accordion Expanded State (all cards collapsed by default)
   const [expandedProjectId, setExpandedProjectId] = useState(null)
 
-  // Inner Architecture Sub-Accordion state
-  const [expandedArchitectures, setExpandedArchitectures] = useState({ jurisast: true, 'policy-red-team': true, creatorsflow: true })
+  // Inner Architecture Sub-Accordion state (collapsed by default)
+  const [expandedArchitectures, setExpandedArchitectures] = useState({})
 
   // Active Interactive Architecture Node State
   const [activeNodeMap, setActiveNodeMap] = useState({})

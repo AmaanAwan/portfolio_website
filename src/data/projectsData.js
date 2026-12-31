@@ -64,57 +64,63 @@ export const PROJECTS_DATA = [
     end
 
     subgraph FirewallRuntime["JurisAST Neuro-Symbolic Execution Firewall (Deterministic Zone, Sub-5ms)"]
-        HOOK["JurisASTFirewall Lifecycle Interceptor (@tainted_source / @tainted_sink / @declassifier)"]
-        REGISTRY["TaintRegistry (Out-of-Band TaintedValue, TaintedRecord, ProvenanceRecord)"]
-        EXTRACTOR["ToolCallExtractor & Dot-Notation Field Projection Resolver"]
-        DAG["ExecutionGraphBuilder (Typed AST IR DAG + Kahn Cycle Validation)"]
+        HOOK["JurisASTFirewall Interceptor (tainted_source, tainted_sink, declassifier)"]
+        REGISTRY["TaintRegistry (TaintedValue, TaintedRecord, ProvenanceRecord)"]
+        EXTRACTOR["ToolCallExtractor and Dot-Notation Field Projection Resolver"]
+        DAG["ExecutionGraphBuilder (Typed AST IR DAG + Kahn Cycle Check)"]
 
         subgraph DeclassEngine["Tripartite Symbolic Declassification Engine"]
-            SHANNON["DeclassificationBoundary (Strict Pydantic Shannon Bound: I at most log2|Y|)"]
+            SHANNON["DeclassificationBoundary (Strict Pydantic Shannon Bound)"]
             SLOTTED["SlottedTemplate (Subadditive Bounded NL Synthesis)"]
             HITL["HumanDeclassificationAuthority (HMAC-SHA256 AttestationToken)"]
             SCRUB["CompartmentScrubber (Deterministic Pattern Redaction)"]
         end
 
         subgraph PolicyEngine["11-Regime Regulatory Policy Compiler (jurisast-policies)"]
-            POLICIES["PolicySet & PolicyBuilder (GDPR, EU AI Act, HIPAA, PCI-DSS, DORA, ITAR/EAR, PIPL, DPDPA, CCPA, ISO 42001)"]
+            POLICIES["PolicySet and PolicyBuilder (GDPR, EU AI Act, HIPAA, PCI-DSS, DORA, ITAR, PIPL, DPDPA, CCPA, ISO 42001)"]
             LATTICE["Product Security Lattice (Jurisdiction x Classification x Compartments)"]
         end
 
-        Z3["Z3SolverEngine (QF_LIA + Boolean Incremental Assumption Solving & Fail-Closed Timeout)"]
+        Z3["Z3SolverEngine (QF_LIA + Boolean Incremental Solving and Fail-Closed Timeout)"]
     end
 
-    subgraph EnforcementLayer["Deterministic Enforcement & Sinks"]
-        DECISION{"Z3 Check(*Assumptions)"}
+    subgraph EnforcementLayer["Deterministic Enforcement and Sinks"]
+        DECISION{"Z3 Check Assumptions"}
         SAFE_TOOL["Allow Tool Execution (External API / DB / Webhook)"]
         SAFE_CHAT["Deliver Verified Chat Response to User"]
-        BLOCK_TOOL["Abort Pre-Execution: Raise TaintViolationError (Minimal Unsat Core)"]
+        BLOCK_TOOL["Abort Pre-Execution: Raise TaintViolationError (Unsat Core)"]
         REDACT_CHAT["Sanitize Prose: REDACTED Sensitive Data Exceeds Clearance"]
     end
 
-    USER -->|"Prompt & Clearance Label"| SWARM
-    SWARM -->|"Planned Tool Call (args)"| HOOK
+    USER -->|"Prompt and Clearance Label"| SWARM
+    SWARM -->|"Planned Tool Call"| HOOK
     SWARM -->|"Generated Chat Text"| LLM_CHAT
-    LLM_CHAT -->|"verify_chat_response()"| HOOK
+    LLM_CHAT -->|"verify_chat_response"| HOOK
 
-    HOOK -->|"Resolve Provenance & Dot-Paths"| REGISTRY
+    HOOK -->|"Resolve Provenance and Dot-Paths"| REGISTRY
     HOOK -->|"Extract AST Nodes"| EXTRACTOR
     REGISTRY -->|"Field-Isolated Labels"| EXTRACTOR
     EXTRACTOR -->|"Source, Projection, Handoff, Sink, ChatSink"| DAG
 
-    HOOK -->|"Bounded / Attested Downgrade"| DeclassEngine
-    SHANNON & SLOTTED & HITL & SCRUB -->|"Certified DeclassifyNode"| DAG
+    HOOK -->|"Bounded or Attested Downgrade"| SHANNON
+    HOOK -->|"Bounded Template Synthesis"| SLOTTED
+    HOOK -->|"Cryptographic HITL Approval"| HITL
+    HOOK -->|"Compartment Redaction"| SCRUB
+    SHANNON -->|"Certified DeclassifyNode"| DAG
+    SLOTTED -->|"Certified DeclassifyNode"| DAG
+    HITL -->|"Certified DeclassifyNode"| DAG
+    SCRUB -->|"Certified DeclassifyNode"| DAG
 
     DAG -->|"Topological IR Formulas"| Z3
-    POLICIES -->|"compile_to_z3() Assumptions"| Z3
-    LATTICE -->|"Dominance & Compartment Rules"| Z3
+    POLICIES -->|"compile_to_z3 Assumptions"| Z3
+    LATTICE -->|"Dominance and Compartment Rules"| Z3
 
     Z3 -->|"SAT / UNSAT / TIMEOUT"| DECISION
     DECISION -->|"SAT (SAFE Tool Flow)"| SAFE_TOOL
     DECISION -->|"SAT (SAFE Chat Flow)"| SAFE_CHAT
     DECISION -->|"UNSAT / TIMEOUT (Fail-Closed)"| BLOCK_TOOL
     DECISION -->|"UNSAT Chat Leak"| REDACT_CHAT
-    SAFE_TOOL -->|"record_tool_result()"| REGISTRY`,
+    SAFE_TOOL -->|"record_tool_result"| REGISTRY`,
       nodes: [
         {
           title: '1. Out-of-Band Taint Provenance & Field-Sensitive Records',
